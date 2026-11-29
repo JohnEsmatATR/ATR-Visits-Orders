@@ -113,6 +113,7 @@ class GpsVisitFragment : Fragment() {
     var dateVisit: Long = 0
     var visitTarget: String = ""
     var actTarget: String = ""
+    var visitId: String = ""
     var checkIn: String = ""
     var currentTime: String = ""
 
@@ -366,15 +367,15 @@ class GpsVisitFragment : Fragment() {
         }
 
         binding.btnSave.setOnClickListener {
-            if (convertDeveloperModeCheckToInt() == 1 && ConstantLinks.isProd()) {
-                DialogUtils.showResultDialog(
-                    context = requireContext(),
-                    message = "برجاء اغلاق وضع المطور ثم المحاولة مرة اخري",
-                    isSuccess = false,
-                    showOkButton = true
-                )
-                return@setOnClickListener
-            }
+//            if (convertDeveloperModeCheckToInt() == 1) {
+//                DialogUtils.showResultDialog(
+//                    context = requireContext(),
+//                    message = "برجاء اغلاق وضع المطور ثم المحاولة مرة اخري",
+//                    isSuccess = false,
+//                    showOkButton = true
+//                )
+//                return@setOnClickListener
+//            }
 
             //ZoneFlag
 //            checkZoneFlag()
@@ -783,6 +784,7 @@ class GpsVisitFragment : Fragment() {
                                     )
 
                                 if (data.check_in != null) {
+                                    visitId = data.visit_id?.toString().orEmpty()
                                     checkIn = data.check_in
                                     currentTime = data.current_time
 
@@ -835,119 +837,57 @@ class GpsVisitFragment : Fragment() {
                                         Data::class.java
                                     )
                                 //VISITS_APK
-                                var message = "${it.data.message}"
-                                Log.d("WHATorder", data.is_suspended.toString())
-                                Log.d(
-                                    "WHATorder", SharedPreferencesHelper.getInstance()
-                                        .isAllowedToMakeOrder().toString()
-                                )
-//                                DialogUtils.showResultDialog(
-//                                    context = requireContext(),
-//                                    message = message,
-//                                    isSuccess = true,
-//                                    seconds = 2,
-//                                    onAutoDismiss = {
-//                                        if (grade == "A") {
-//                                            val bundle = Bundle().apply {
-//                                                putString("customerName", customerName)
-//                                                putString("customerCode", customerCode)
-//                                                putString("siteAddress", siteAddress)
-//                                                putString(
-//                                                    "customerPartySiteId",
-//                                                    customerPartySiteId
-//                                                )
-//                                                putString("saleType", saleType)
-//                                                putString("fragment", "Gps")
-//                                            }
-//
-//                                            findNavController().navigate(
-//                                                R.id.toOrderCreationCycle, bundle
-//                                            )
-//                                        } else {
-//                                            MainActivity.binding.navView2.visibility =
-//                                                View.VISIBLE
-//                                            findNavController().navigate(
-//                                                R.id.toHome
-//                                            )
-//                                        }
-//                                    })
-                                DialogUtils.showResultDialog(
-                                    context = requireContext(),
-                                    message = message,
-                                    isSuccess = true,
-                                    showOkButton = true,
-                                    onOk = {
-                                        MainActivity.binding.navView2.visibility =
-                                            View.VISIBLE
-                                        findNavController().navigate(
-                                            R.id.toHome
-                                        )
-                                    }
-                                )
-//                                if (data.is_suspended == true) {
-//                                    message = "${data.message}"
-//                                    DialogUtils.showResultDialog(
-//                                        context = requireContext(),
-//                                        message = message,
-//                                        isSuccess = true,
-//                                        showOkButton = true,
-//                                        onOk = {
-//                                            MainActivity.binding.navView2.visibility =
-//                                                View.VISIBLE
-//                                            findNavController().navigate(
-//                                                R.id.toHome
-//                                            )
-//                                        }
-//                                    )
-//                                }
-//                                else if (!SharedPreferencesHelper.getInstance()
-//                                        .isAllowedToMakeOrder()
-//                                ) {
-//                                    DialogUtils.showResultDialog(
-//                                        context = requireContext(),
-//                                        message = message,
-//                                        isSuccess = true,
-//                                        showOkButton = true,
-//                                        onOk = {
-//                                            MainActivity.binding.navView2.visibility =
-//                                                View.VISIBLE
-//                                            findNavController().navigate(
-//                                                R.id.toHome
-//                                            )
-//                                        }
-//                                    )
-//                                } else {
-//                                    DialogUtils.showResultDialog(
-//                                        context = requireContext(),
-//                                        message = message,
-//                                        isSuccess = true,
-//                                        seconds = 2,
-//                                        onAutoDismiss = {
-//                                            if (grade == "A") {
-//                                                val bundle = Bundle().apply {
-//                                                    putString("customerName", customerName)
-//                                                    putString("customerCode", customerCode)
-//                                                    putString("siteAddress", siteAddress)
-//                                                    putString(
-//                                                        "customerPartySiteId",
-//                                                        customerPartySiteId
-//                                                    )
-//                                                    putString("saleType", saleType)
-//                                                    putString("fragment", "Gps")
-//                                                }
-//
-//                                                findNavController().navigate(
-//                                                    R.id.toOrderCreationCycle, bundle
-//                                                )
-//                                            } else {
-//                                                MainActivity.binding.navView2.visibility =
-//                                                    View.VISIBLE
-//                                                findNavController().navigate(
-//                                                    R.id.toHome
-//                                                )
-//                                            }
-//                                        })
-//                                }
+                                var message = "${data.message}"
+                                if (data.is_suspended || data.has_open_order ||
+                                    !SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()
+                                ) {
+                                    message = "${data.message}"
+                                    DialogUtils.showResultDialog(
+                                        context = requireContext(),
+                                        message = message,
+                                        isSuccess = true,
+                                        showOkButton = true,
+                                        onOk = {
+                                            MainActivity.binding.navView2.visibility =
+                                                View.VISIBLE
+                                            findNavController().navigate(
+                                                R.id.toHome
+                                            )
+                                        }
+                                    )
+                                } else {
+                                    DialogUtils.showResultDialog(
+                                        context = requireContext(),
+                                        message = message,
+                                        isSuccess = true,
+                                        seconds = 2,
+                                        onAutoDismiss = {
+                                            if (grade == "A") {
+                                                val bundle = Bundle().apply {
+                                                    putString("customerName", customerName)
+                                                    putString("customerCode", customerCode)
+                                                    putString("siteAddress", siteAddress)
+                                                    putString(
+                                                        "customerPartySiteId",
+                                                        customerPartySiteId
+                                                    )
+                                                    putString("saleType", saleType)
+                                                    putString("fragment", "Gps")
+                                                    putString("visitId", visitId)
+                                                }
+
+                                                findNavController().navigate(
+                                                    R.id.toOrderCreationCycle, bundle
+                                                )
+                                            } else {
+                                                MainActivity.binding.navView2.visibility =
+                                                    View.VISIBLE
+                                                findNavController().navigate(
+                                                    R.id.toHome
+                                                )
+                                            }
+                                        })
+                                }
                             } else if (it.data.status == 400) {
                                 val data =
                                     Gson().fromJson(
@@ -1102,6 +1042,12 @@ class GpsVisitFragment : Fragment() {
                                     com.akhnaton.foodvisits.data.model.refreshToken.Data::class.java
                                 )
                                 SharedPreferencesHelper.getInstance().saveUserToken(data.TOKEN)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeOrder(data.ALLOWED_TO_MAKE_ORDER)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeReturn(data.ALLOWED_TO_MAKE_RETURN)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeVisit(data.ALLOWED_TO_MAKE_VISIT)
                                 getData()
                             } else {
                                 DialogUtils.showResultDialog(

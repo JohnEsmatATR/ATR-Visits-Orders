@@ -10,7 +10,7 @@
     <string name="learn_more">Learn More</string>
     <string name="welcome_visits">now you can enter visits with an android mobile application very easy to use Choose customer ,order type and Go on..</string>
     <string name="home">Home</string>
-
+    <string name="order_type">Order Type:</string>
     <string name="tickets">Tickets</string>
     <string name="message">الرسالة</string>
     <string name="something_went_wrong">Somthing went wrong</string>
@@ -188,6 +188,7 @@
     <string name="sale_type">نوع الطلب</string>
     <string name="invoice">الفاتورة</string>
     <string name="_return">المرتجع</string>
+    <string name="_return2">رقم المرتجع</string>
     <string name="currency">ج.م</string>
     <string name="cust_price">جمهور</string>
     <string name="quantity">الكمية</string>
@@ -197,6 +198,7 @@
     <string name="no_product_choosen">لم يتم اختيار المنتج</string>
     <string name="price2">السعر</string>
     <string name="no_selected_products">لا يوجد بيانات</string>
+    <string name="not_allowed_to_make_visits">غير مسموح بعمل زيارات</string>
     <string name="selected">المختارة</string>
     <string name="all">الكل</string>
     <string name="total_specified">اجمالي المحدد</string>
@@ -271,7 +273,6 @@
     <string name="show_phone_numbers">عرض الأرقام</string>
     <string name="food_list_section_title"> اجمالي الفواتير المتاحة :</string>
     <string name="value_of_invoice"> 12</string>
-    <string name="order_type">نوع الطلب:</string>
 
 
     <string name="found">يوجد</string>
@@ -450,4 +451,9 @@
     <string name="return_options_continue">المتابعة لإضافة المنتجات</string>
 
     <string name="print_pdf">طباعة PDF</string>
+
+
+    <string name="return_price">السعر</string>
+    <string name="customer_price">سعر الجمهور</string>
+    <string name="add">إضافة</string>
 </resources>

@@ -13,6 +13,7 @@ import com.akhnaton.foodvisits.data.model.getStartOrderData.Product
 import com.akhnaton.foodvisits.data.model.getStartOrderData.SelectLists
 import com.akhnaton.foodvisits.databinding.ItemProductBinding
 import com.akhnaton.foodvisits.shared.DialogUtils
+import com.akhnaton.foodvisits.shared.NumberUtils
 
 class ProductAdapter(
     private val list: MutableList<Product>,
@@ -53,6 +54,12 @@ class ProductAdapter(
         val item = list[position]
         with(holder.binding) {
             tvProductName.text = item.PRODUCT_NAME
+            if (item.EXPIRATION_DATE == null) {
+                tvExpDate.visibility = View.GONE
+            } else {
+                tvExpDate.visibility = View.VISIBLE
+                tvExpDate.text = "تاريخ إنتهاء الصلاحية : ${item.EXPIRATION_DATE}"
+            }
             holder.binding.tvQuota.text = if (item.MANDATORY_QOUTA == "1") {
                 holder.binding.tvQuota.setTextColor(holder.binding.root.resources.getColor(R.color.red))
                 "كوتة إجبارية : ${item.QUOTA_QTY}"
@@ -63,11 +70,11 @@ class ProductAdapter(
             tvItemCode.text =
                 "كود: ${item.ITEM_CODE}"
             tvPrice.text =
-                "${holder.itemView.context.getString(R.string.price2)}: ${item.ITEM_PRICE} ${
+                "${holder.itemView.context.getString(R.string.price2)}: ${NumberUtils.money(item.ITEM_PRICE.toDoubleOrNull() ?: 0.0)} ${
                     holder.itemView.context.getString(R.string.currency)
                 }"
             tvCustPrice.text =
-                "${holder.itemView.context.getString(R.string.cust_price)}: ${item.CUST_PRICE} ${
+                "${holder.itemView.context.getString(R.string.cust_price)}: ${NumberUtils.money(item.CUST_PRICE.toDoubleOrNull() ?: 0.0)} ${
                     holder.itemView.context.getString(R.string.currency)
                 }"
             tvSegment2.text =
@@ -87,7 +94,7 @@ class ProductAdapter(
             tvMessage.text = item.MESSAGE
 
             if (item.MESSAGE != null) {
-                if (item.MESSAGE.isNotEmpty())
+                if (item.MESSAGE!!.isNotEmpty())
                     tvMessage.visibility = View.VISIBLE
                 else
                     tvMessage.visibility = View.GONE
@@ -216,18 +223,16 @@ class ProductAdapter(
                 item.QUANTITY.toIntOrNull() ?: 0
 
         with(binding) {
-            if (item.CHECKED) {
-                if (item.IS_BACK_ORDER == true) {
-                    tvBackOrder.visibility = View.VISIBLE
-//                    val backOrder =
-//                        maxOf(0, item.selectedQty - item.TOTAL_QUANTITY)
-//                    tvBackOrder.text =
-//                        "${binding.root.context.getString(R.string.remaining)}: $backOrder"
-                    tvBackOrder.text =
-                        "${binding.root.context.getString(R.string.remaining)}: ${item.selectedQty}"
-                } else {
-                    tvBackOrder.visibility = View.GONE
-                }
+            if (item.CHECKED && item.IS_BACK_ORDER == true) {
+
+                tvBackOrder.visibility = View.VISIBLE
+
+                tvBackOrder.text =
+                    "${root.context.getString(R.string.remaining)}: ${item.selectedQty}"
+
+            } else {
+
+                tvBackOrder.visibility = View.GONE
             }
             if (qty > 0) {
 
@@ -240,7 +245,7 @@ class ProductAdapter(
                     "${binding.root.context.getString(R.string.requested)}: $qty"
 
                 val totalPrice =
-                    "${binding.root.context.getString(R.string.total)}: %.2f".format(qty * item.ITEM_PRICE.toDouble())
+                    "${binding.root.context.getString(R.string.total)}: ${NumberUtils.money(qty * item.ITEM_PRICE.toDouble())}"
 
 //                val totalPrice =
 //                    "${binding.root.context.getString(R.string.total)}: ${qty * item.ITEM_PRICE.toDouble()}"

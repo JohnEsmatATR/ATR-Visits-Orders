@@ -88,7 +88,6 @@ class SharedPreferencesHelper : Application() {
                 getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
-
     }
 
     fun saveLong(key: String, value: Long) {
@@ -122,6 +121,11 @@ class SharedPreferencesHelper : Application() {
     fun getUserToken(): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString("api_token", "").toString()
+    }
+
+    fun getWebIsOpen(): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean("web_is_open", true)
     }
 
     fun getUsername(): String {
@@ -187,6 +191,7 @@ class SharedPreferencesHelper : Application() {
 
     fun setUserData(
         apiToken: String,
+        webIsOpen: Boolean,
         username: String,
         employeeId: String,
         makeOrder: Boolean,
@@ -194,6 +199,8 @@ class SharedPreferencesHelper : Application() {
         telephone: Boolean,
         isSuper: Boolean,
         allowedToMakeOrder: Boolean,
+        allowedToMakeReturn: Boolean,
+        allowedToMakeVisit: Boolean,
         allowedToMakeRate: Boolean,
         isSuperProm: Boolean,
         allowedToApproveVisit: Boolean,
@@ -202,6 +209,7 @@ class SharedPreferencesHelper : Application() {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString("api_token", apiToken)
+            .putBoolean("web_is_open", webIsOpen)
             .putString("user_name", username)
             .putString("employee_id", employeeId)
             .putBoolean("make_order", makeOrder)
@@ -209,6 +217,8 @@ class SharedPreferencesHelper : Application() {
             .putBoolean("telephone", telephone)
             .putBoolean("is_super", isSuper)
             .putBoolean("allowed_to_make_order", allowedToMakeOrder)
+            .putBoolean("allowed_to_make_return", allowedToMakeReturn)
+            .putBoolean("allowed_to_make_visit", allowedToMakeVisit)
             .putBoolean("allowed_to_make_rate", allowedToMakeRate)
             .putBoolean("is_super_prom", isSuperProm)
             .putBoolean("allowed_to_approve_visit", allowedToApproveVisit)
@@ -231,6 +241,11 @@ class SharedPreferencesHelper : Application() {
             .edit().putString("api_token", token).apply()
     }
 
+    fun saveWebIsOpen(webIsOpen: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean("web_is_open", webIsOpen).apply()
+    }
+
     fun logOut() {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean("LOGGED", false).apply()
@@ -243,7 +258,32 @@ class SharedPreferencesHelper : Application() {
 
     fun isAllowedToMakeOrder(): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean("allowed_to_make_order", false)
+            .getBoolean("allowed_to_make_order", true)
+    }
+
+    fun isAllowedToMakeReturn(): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean("allowed_to_make_return", true)
+    }
+
+    fun isAllowedToMakeVisit(): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean("allowed_to_make_visit", true)
+    }
+
+    fun saveAllowedToMakeOrder(allowedToMakeOrder: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean("allowed_to_make_order", allowedToMakeOrder).apply()
+    }
+
+    fun saveAllowedToMakeReturn(allowedToMakeReturn: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean("allowed_to_make_return", allowedToMakeReturn).apply()
+    }
+
+    fun saveAllowedToMakeVisit(allowedToMakeVisit: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean("allowed_to_make_visit", allowedToMakeVisit).apply()
     }
 
     fun isAllowedToMakeRate(): Boolean {

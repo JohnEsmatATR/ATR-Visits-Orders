@@ -89,10 +89,22 @@ class PhoneVisitStepsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         dialog = ProgressDialogHelper().showAlertProgress(requireContext(), "Loading..")
+        dialog.hide()
 
         setupKeyboardInsets()
 
         //MainActivity.binding.navView2.visibility = View.VISIBLE
+
+        if (SharedPreferencesHelper.getInstance().isAllowedToMakeVisit()) {
+            binding.layoutVisits.visibility = View.VISIBLE
+            binding.layoutNotAllowedToMakeVisits.visibility = View.GONE
+
+            getData()
+            fetchData()
+        } else {
+            binding.layoutVisits.visibility = View.GONE
+            binding.layoutNotAllowedToMakeVisits.visibility = View.VISIBLE
+        }
 
         isStartVisitDialogShowsUp = false
 
@@ -122,9 +134,6 @@ class PhoneVisitStepsFragment : Fragment() {
             Log.d("WHAT", "Triggered0")
             checkInZero(customerPartySiteId, saleType)
         }
-
-        getData()
-        fetchData()
 
     }
 
@@ -177,7 +186,8 @@ class PhoneVisitStepsFragment : Fragment() {
         customerPartySiteId: String,
         saleType: String,
         checkIn: String,
-        currentTime: String
+        currentTime: String,
+        visitId: String
     ) {
         val navController = findNavController()
 
@@ -206,6 +216,7 @@ class PhoneVisitStepsFragment : Fragment() {
             putString("checkIn", checkIn)
             putString("currentTime", currentTime)
             putString("customerPhoneNumbers", jsonCustomerPhoneNumbers)
+            putString("visitId", visitId)
 
             // Keep these if you still need them
             putLong("hours", result.hours)
@@ -647,7 +658,8 @@ class PhoneVisitStepsFragment : Fragment() {
                                         customerPartySiteId,
                                         saleType,
                                         data.check_in.toString(),
-                                        data.current_time
+                                        data.current_time,
+                                        data.visit_id?.toString().orEmpty()
                                     )
                                 } else {
                                     if (!isStartVisitDialogShowsUp) {
@@ -743,6 +755,12 @@ class PhoneVisitStepsFragment : Fragment() {
                                         com.akhnaton.foodvisits.data.model.refreshToken.Data::class.java
                                     )
                                 SharedPreferencesHelper.getInstance().saveUserToken(data.TOKEN)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeOrder(data.ALLOWED_TO_MAKE_ORDER)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeReturn(data.ALLOWED_TO_MAKE_RETURN)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeVisit(data.ALLOWED_TO_MAKE_VISIT)
                                 getData()
                             } else {
                                 DialogUtils.showResultDialog(

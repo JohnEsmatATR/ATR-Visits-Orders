@@ -140,6 +140,12 @@ class CustomerDetailsFragment : Fragment() {
                                     com.akhnaton.foodvisits.data.model.refreshToken.Data::class.java
                                 )
                             SharedPreferencesHelper.getInstance().saveUserToken(data.TOKEN)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeOrder(data.ALLOWED_TO_MAKE_ORDER)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeReturn(data.ALLOWED_TO_MAKE_RETURN)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeVisit(data.ALLOWED_TO_MAKE_VISIT)
                             getData()
                         } else {
                             DialogUtils.showResultDialog(

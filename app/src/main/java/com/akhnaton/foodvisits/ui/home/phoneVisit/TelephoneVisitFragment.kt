@@ -80,6 +80,7 @@ class TelephoneVisitFragment : Fragment() {
     var dateVisit: Long = 0
     var visitTarget: String = ""
     var actTarget: String = ""
+    var visitId: String = ""
     var checkIn: String = ""
     var currentTime: String = ""
     var jsonCustomerPhoneNumbers: String = ""
@@ -136,6 +137,7 @@ class TelephoneVisitFragment : Fragment() {
             arguments?.getString("checkIn").toString()
         currentTime =
             arguments?.getString("currentTime").toString()
+        visitId = arguments?.getString("visitId").orEmpty()
         jsonCustomerPhoneNumbers =
             arguments?.getString("customerPhoneNumbers") ?: ""
 
@@ -212,13 +214,7 @@ class TelephoneVisitFragment : Fragment() {
             binding.cardReport.visibility = View.VISIBLE
         }
 
-        lifecycleScope.launch {
-            viewModel.phoneVisitsIntent.send(
-                PhoneVisitsIntent.VisitsSelect(
-                    saleType, customerCode
-                )
-            )
-        }
+        visitsSelect()
 
         binding.cardVisitReport.setOnClickListener {
             val bundle = Bundle().apply {
@@ -367,6 +363,16 @@ class TelephoneVisitFragment : Fragment() {
         fetchData()
     }
 
+    private fun visitsSelect() {
+        lifecycleScope.launch {
+            viewModel.phoneVisitsIntent.send(
+                PhoneVisitsIntent.VisitsSelect(
+                    saleType, customerCode
+                )
+            )
+        }
+    }
+
 //    private fun getCustomerData() {
 //        lifecycleScope.launch {
 //            viewModel.phoneVisitsIntent.send(
@@ -435,96 +441,58 @@ class TelephoneVisitFragment : Fragment() {
                                     com.akhnaton.foodvisits.data.model.saveVisitPhone.Data::class.java
                                 )
                             //VISITS_APK
-                            var message = "${it.data.message}"
-//                            DialogUtils.showResultDialog(
-//                                context = requireContext(),
-//                                message = message,
-//                                isSuccess = true,
-//                                showOkButton = true,
-//                                onOk = {
-//                                    //MainActivity.binding.navView2.visibility = View.VISIBLE
-//                                    findNavController().navigate(
-//                                        R.id.toHome
-//                                    )
-//                                }
-//                            )
-//                            if (!SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()) {
-//                                DialogUtils.showResultDialog(
-//                                    context = requireContext(),
-//                                    message = "غير مسموح لك بعمل طلبيات , الرجاء التواصل مع الإدارة المالية",
-//                                    isSuccess = true,
-//                                    showOkButton = true,
-//                                    onOk = {
-//                                        //MainActivity.binding.navView2.visibility = View.VISIBLE
-//                                        findNavController().navigate(
-//                                            R.id.toHome
-//                                        )
-//                                    }
-//                                )
-//                                return@collect
-//                            }
-                            if (data.is_suspended == true) {
-                                message = "${data.message}"
+                            var message = "${data.message}"
+
+                            if (data.is_suspended || data.has_open_order ||
+                                !SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()) {
+                                Log.d("WHATtele", "1")
                                 DialogUtils.showResultDialog(
                                     context = requireContext(),
                                     message = message,
                                     isSuccess = true,
                                     showOkButton = true,
                                     onOk = {
-                                        //MainActivity.binding.navView2.visibility = View.VISIBLE
+                                        MainActivity.binding.navView2.visibility = View.VISIBLE
                                         findNavController().navigate(
                                             R.id.toHome
                                         )
                                     }
                                 )
                             } else {
-                                if (!SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()) {
-                                    DialogUtils.showResultDialog(
-                                        context = requireContext(),
-                                        message = message,
-                                        isSuccess = true,
-                                        showOkButton = true,
-                                        onOk = {
-                                            //MainActivity.binding.navView2.visibility = View.VISIBLE
+                                Log.d("WHATtele", "5")
+                                DialogUtils.showResultDialog(
+                                    context = requireContext(),
+                                    message = message,
+                                    isSuccess = true,
+                                    seconds = 2,
+                                    onAutoDismiss = {
+                                        if (grade == "A") {
+                                            val bundle = Bundle().apply {
+                                                putString("customerName", customerName)
+                                                putString("customerCode", customerCode)
+                                                putString("siteAddress", siteAddress)
+                                                putString(
+                                                    "customerPartySiteId",
+                                                    customerPartySiteId
+                                                )
+                                                putString("saleType", saleType)
+                                                putString("fragment", "Telephone")
+                                                putString("visitId", visitId)
+                                            }
+
+                                            findNavController().navigate(
+                                                R.id.toOrderCreationCycle,
+                                                bundle
+                                            )
+                                        } else {
+                                            MainActivity.binding.navView2.visibility =
+                                                View.VISIBLE
                                             findNavController().navigate(
                                                 R.id.toHome
                                             )
                                         }
-                                    )
-                                } else {
-                                    DialogUtils.showResultDialog(
-                                        context = requireContext(),
-                                        message = message,
-                                        isSuccess = true,
-                                        seconds = 2,
-                                        onAutoDismiss = {
-                                            if (grade == "A") {
-                                                val bundle = Bundle().apply {
-                                                    putString("customerName", customerName)
-                                                    putString("customerCode", customerCode)
-                                                    putString("siteAddress", siteAddress)
-                                                    putString(
-                                                        "customerPartySiteId",
-                                                        customerPartySiteId
-                                                    )
-                                                    putString("saleType", saleType)
-                                                    putString("fragment", "Telephone")
-                                                }
-
-                                                findNavController().navigate(
-                                                    R.id.toOrderCreationCycle,
-                                                    bundle
-                                                )
-                                            } else {
-                                                MainActivity.binding.navView2.visibility =
-                                                    View.VISIBLE
-                                                findNavController().navigate(
-                                                    R.id.toHome
-                                                )
-                                            }
-                                        }
-                                    )
-                                }
+                                    }
+                                )
                             }
                         } else if (it.data.status == 401) {
                             lifecycleScope.launch {
@@ -681,6 +649,13 @@ class TelephoneVisitFragment : Fragment() {
                                     com.akhnaton.foodvisits.data.model.refreshToken.Data::class.java
                                 )
                             SharedPreferencesHelper.getInstance().saveUserToken(data.TOKEN)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeOrder(data.ALLOWED_TO_MAKE_ORDER)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeReturn(data.ALLOWED_TO_MAKE_RETURN)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeVisit(data.ALLOWED_TO_MAKE_VISIT)
+                            visitsSelect()
 //                            getData()
                         } else {
                             DialogUtils.showResultDialog(

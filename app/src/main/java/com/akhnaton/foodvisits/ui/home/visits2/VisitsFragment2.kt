@@ -66,7 +66,6 @@ class VisitsFragment2 : Fragment() {
     private lateinit var viewModel: Visits2ViewModel
     private lateinit var binding: FragmentVisits2Binding
     private lateinit var dialog: AlertDialog
-
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     var customerLatitude: Double? = 0.0
     var customerLongitude: Double? = 0.0
@@ -93,6 +92,18 @@ class VisitsFragment2 : Fragment() {
             this,
             Visits2ViewModelFactory(requireContext())
         )[Visits2ViewModel::class.java]
+
+        if (SharedPreferencesHelper.getInstance().isAllowedToMakeVisit()) {
+            binding.layoutVisits.visibility = View.VISIBLE
+            binding.layoutNotAllowedToMakeVisits.visibility = View.GONE
+
+            setupTabs()
+            loadVisitPlan()
+            fetchData()
+        } else {
+            binding.layoutVisits.visibility = View.GONE
+            binding.layoutNotAllowedToMakeVisits.visibility = View.VISIBLE
+        }
 
         //MainActivity.binding.navView2.visibility = View.VISIBLE
 
@@ -183,10 +194,6 @@ class VisitsFragment2 : Fragment() {
                 it.toString().trim()
             )
         }
-
-        setupTabs()
-        loadVisitPlan()
-        fetchData()
 
     }
 
@@ -535,6 +542,12 @@ class VisitsFragment2 : Fragment() {
                                         com.akhnaton.foodvisits.data.model.refreshToken.Data::class.java
                                     )
                                 SharedPreferencesHelper.getInstance().saveUserToken(data.TOKEN)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeOrder(data.ALLOWED_TO_MAKE_ORDER)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeReturn(data.ALLOWED_TO_MAKE_RETURN)
+                                SharedPreferencesHelper.getInstance()
+                                    .saveAllowedToMakeVisit(data.ALLOWED_TO_MAKE_VISIT)
                                 loadVisitPlan()
                             } else {
                                 DialogUtils.showResultDialog(

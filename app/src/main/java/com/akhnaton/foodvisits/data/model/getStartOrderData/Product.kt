@@ -4,6 +4,7 @@ data class Product(
     val CATEGORY_ID: String,
     val CUST_PRICE: String,
     val DESCRIPTION: String,
+    val EXPIRATION_DATE: String?,
     val INVENTORY_ITEM_ID: String,
     val ITEM_CODE: String,
     val ITEM_PRICE: String,
@@ -22,7 +23,7 @@ data class Product(
     var selectedQty: Int = 0,
     var clicked: Boolean = false,
     var TOTAL_QUANTITY: Int = -1,
-    var IS_BACK_ORDER: Boolean? = false,
-    var MESSAGE: String =  "",
+    var IS_BACK_ORDER: Boolean? = null,
+    var MESSAGE: String? =  "",
     var CHECKED: Boolean = false,
 )
