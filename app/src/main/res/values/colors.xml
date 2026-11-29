@@ -80,4 +80,12 @@
 
     <color name="box_unselected">#F1F1F4</color>
 
+    <color name="chart_row_background">#F5F7FA</color>
+    <color name="chart_row_accent">#3F51B5</color>
+    <color name="chart_chip_background">#E8EAF6</color>
+    <color name="chart_chip_text">#3F51B5</color>
+    <color name="chart_text_primary">#212121</color>
+    <color name="chart_text_secondary">#757575</color>
+
+    <color name="loading_overlay">#22000000</color>
 </resources>

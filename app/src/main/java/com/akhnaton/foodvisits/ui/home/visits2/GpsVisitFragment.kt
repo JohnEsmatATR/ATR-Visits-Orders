@@ -367,15 +367,15 @@ class GpsVisitFragment : Fragment() {
         }
 
         binding.btnSave.setOnClickListener {
-//            if (convertDeveloperModeCheckToInt() == 1) {
-//                DialogUtils.showResultDialog(
-//                    context = requireContext(),
-//                    message = "برجاء اغلاق وضع المطور ثم المحاولة مرة اخري",
-//                    isSuccess = false,
-//                    showOkButton = true
-//                )
-//                return@setOnClickListener
-//            }
+            if (convertDeveloperModeCheckToInt() == 1) {
+                DialogUtils.showResultDialog(
+                    context = requireContext(),
+                    message = "برجاء اغلاق وضع المطور ثم المحاولة مرة اخري",
+                    isSuccess = false,
+                    showOkButton = true
+                )
+                return@setOnClickListener
+            }
 
             //ZoneFlag
 //            checkZoneFlag()
@@ -770,63 +770,7 @@ class GpsVisitFragment : Fragment() {
                 viewModel.status.collect {
                     when (it) {
                         is Visits2Status.Idle -> {}
-                        is Visits2Status.Loading -> {
-                            dialog.show()
-                        }
-
-                        is Visits2Status.CheckIn -> {
-                            dialog.dismiss()
-                            if (it.data.status == 200) {
-                                val data =
-                                    Gson().fromJson(
-                                        it.data.data,
-                                        com.akhnaton.foodvisits.data.model.checkInGPS.Data::class.java
-                                    )
-
-                                if (data.check_in != null) {
-                                    visitId = data.visit_id?.toString().orEmpty()
-                                    checkIn = data.check_in
-                                    currentTime = data.current_time
-
-                                    if (
-                                        checkIn.isNotBlank() &&
-                                        currentTime.isNotBlank() &&
-                                        !checkIn.equals("null", ignoreCase = true) &&
-                                        !currentTime.equals("null", ignoreCase = true)
-                                    ) {
-                                        checkInTimeMillis = parseApiDate(checkIn)
-                                        val apiCurrentTimeMillis = parseApiDate(currentTime)
-                                        if (checkInTimeMillis > 0L && apiCurrentTimeMillis > 0L) {
-                                            serverTimeOffsetMillis =
-                                                apiCurrentTimeMillis - System.currentTimeMillis()
-                                            binding.tvTimer.visibility = View.VISIBLE
-                                            startTimer()
-                                        }
-                                    }
-                                } else {
-
-                                }
-                            } else if (it.data.status == 401) {
-                                lifecycleScope.launch {
-                                    viewModel.visitsIntent.send(
-                                        Visits2Intent.RefreshToken(
-                                            SharedPreferencesHelper.getInstance().getEmployeeId(),
-                                            SharedPreferencesHelper.getInstance().getUserToken()
-                                        )
-                                    )
-                                }
-                            } else {
-                                DialogUtils.showResultDialog(
-                                    context = requireContext(),
-                                    message = it.data.message,
-                                    isSuccess = false,
-                                    showOkButton = true,
-                                    onOk = {
-//                                    findNavController().popBackStack()
-                                    }
-                                )
-                            }
-                        }
+                        is Visits2Status.Loading -> dialog.show()
 
                         is Visits2Status.SaveVisitGps -> {
                             dialog.dismiss()
@@ -911,19 +855,19 @@ class GpsVisitFragment : Fragment() {
                                             }
                                         },
                                     )
-//                                DialogUtils.showResultDialog(
-//                                    context = requireContext(),
-//                                    message = it.data.message,
-//                                    isSuccess = false,
-//                                    showYesNoButtons = true,
-//                                    onYes = {
-//                                        if (isProm || isSuperProm) {
-//                                            saveVisitGPSForPromoters(checkZoneFlag)
-//                                        } else {
-//                                            saveVisitGPS(checkZoneFlag)
-//                                        }
-//                                    }
-//                                )
+                                    //                                DialogUtils.showResultDialog(
+                                    //                                    context = requireContext(),
+                                    //                                    message = it.data.message,
+                                    //                                    isSuccess = false,
+                                    //                                    showYesNoButtons = true,
+                                    //                                    onYes = {
+                                    //                                        if (isProm || isSuperProm) {
+                                    //                                            saveVisitGPSForPromoters(checkZoneFlag)
+                                    //                                        } else {
+                                    //                                            saveVisitGPS(checkZoneFlag)
+                                    //                                        }
+                                    //                                    }
+                                    //                                )
                                 }
                                 if (it.data.message.contains("Rate")) {
                                     DialogUtils.showResultDialog(
@@ -952,7 +896,7 @@ class GpsVisitFragment : Fragment() {
                                     isSuccess = false,
                                     showOkButton = true,
                                     onOk = {
-//                                    findNavController().popBackStack()
+                                        //                                    findNavController().popBackStack()
                                     }
                                 )
                             }
@@ -1028,7 +972,7 @@ class GpsVisitFragment : Fragment() {
                                     isSuccess = false,
                                     showOkButton = true,
                                     onOk = {
-//                                    findNavController().popBackStack()
+                                        //                                    findNavController().popBackStack()
                                     })
                             }
                         }

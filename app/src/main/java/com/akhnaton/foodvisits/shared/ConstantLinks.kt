@@ -64,6 +64,7 @@ object ConstantLinks {
     const val SEARCH_CUSTOMERS = "visit/searchCustomers"
     const val GET_BUNDLE_REJECT_REASONS = "visit/getBundleRejectReasons"
     const val SAVE_BUNDLE_VISIT = "visit/saveBundleVisit"
+    const val GET_CHART_INFO = "chartInfo/GetUserSellAndPlanValue"
 
     //----------------------------------------------------------------------------------------------
 
