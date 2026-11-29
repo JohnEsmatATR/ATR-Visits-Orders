@@ -73,4 +73,11 @@
 
     <color name="light_green">#E8F5E7</color>
     <color name="gray2">#9E9E9E</color>
+    <color name="card_done_bg">#F1FBF3</color>
+    <color name="card_done_stroke">#BFE8C8</color>
+    <color name="card_reject_bg">#FFF1F1</color>
+    <color name="card_reject_stroke">#F5C2C2</color>
+
+    <color name="box_unselected">#F1F1F4</color>
+
 </resources>
