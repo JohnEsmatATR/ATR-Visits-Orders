@@ -11,7 +11,7 @@ data class Product(
     val MANDATORY_QOUTA: String?,
     val PERCENTAGE_RATE: String,
     val PRODUCT_NAME: String,
-    val QUANTITY: String,
+    val QUANTITY: String? = "0",
     val QUANTITY_RATE: String,
     val QUOTA_QTY: String?,
     val RATE_TYPE: String?,
@@ -24,6 +24,6 @@ data class Product(
     var clicked: Boolean = false,
     var TOTAL_QUANTITY: Int = -1,
     var IS_BACK_ORDER: Boolean? = null,
-    var MESSAGE: String? =  "",
+    var MESSAGE: String? = "",
     var CHECKED: Boolean = false,
 )

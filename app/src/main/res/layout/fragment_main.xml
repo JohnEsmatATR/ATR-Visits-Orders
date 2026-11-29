@@ -13,18 +13,16 @@
         android:layoutDirection="ltr"
         android:background="@color/color_white"
         android:clipToPadding="false"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/_30sdp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            android:paddingBottom="@dimen/_30sdp">
 
+            <!-- Header -->
             <LinearLayout
                 android:id="@+id/llHeader"
                 android:layout_width="match_parent"
@@ -56,44 +54,39 @@
 
             </LinearLayout>
 
+            <!-- Slider -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="@dimen/_16sdp"
                 android:layout_margin="@dimen/_16sdp"
-                app:layout_constraintTop_toBottomOf="@id/llHeader">
+                app:cardCornerRadius="@dimen/_16sdp">
 
                 <androidx.viewpager.widget.ViewPager
                     android:id="@+id/slider"
                     android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/llHeader" />
+                    android:layout_height="200dp" />
 
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Chart title -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
-                android:text="تحليلات الاداء لهذا الشهر"
                 android:layout_marginHorizontal="@dimen/_16sdp"
+                android:text="تحليلات الاداء لهذا الشهر"
                 android:textColor="@color/colorPrimary"
                 android:textSize="@dimen/_14ssp"
                 android:textStyle="bold" />
 
+            <!-- Chart -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/chartCard"
                 android:layout_width="match_parent"
                 android:layout_height="300dp"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
+                android:layout_marginHorizontal="20dp"
                 android:elevation="10dp"
-                app:cardCornerRadius="@dimen/_16sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/slider">
+                app:cardCornerRadius="@dimen/_16sdp">
 
                 <com.github.mikephil.charting.charts.PieChart
                     android:id="@+id/piechart"
@@ -102,8 +95,7 @@
                     android:layout_marginStart="@dimen/_15sdp"
                     android:layout_marginTop="15dp"
                     android:layout_marginEnd="@dimen/_15sdp"
-                    android:layout_marginBottom="15dp"
-                    android:layout_weight="1" />
+                    android:layout_marginBottom="15dp" />
 
                 <LinearLayout
                     android:id="@+id/layoutZeroState"
@@ -133,14 +125,16 @@
                     android:visibility="gone">
 
                     <ProgressBar
+                        style="?android:attr/progressBarStyle"
                         android:layout_width="@dimen/_40sdp"
                         android:layout_height="@dimen/_40sdp"
-                        android:layout_gravity="center"
-                        style="?android:attr/progressBarStyle" />
+                        android:layout_gravity="center" />
 
                 </FrameLayout>
+
             </androidx.cardview.widget.CardView>
 
+            <!-- Order type title -->
             <TextView
                 android:id="@+id/tvOrderTypeTitle"
                 android:layout_width="wrap_content"
@@ -153,24 +147,20 @@
                 android:textSize="@dimen/_14ssp"
                 android:textStyle="bold" />
 
-            <LinearLayout
-                android:id="@+id/details"
+            <!-- RecyclerView -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerChartData"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
-                android:orientation="vertical"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:layout_marginBottom="@dimen/_60sdp"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                tools:listitem="@layout/list_chart_data" />
 
-                android:visibility="gone">
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recyclerChartData"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:clipToPadding="false"
-                    android:nestedScrollingEnabled="false"
-                    tools:listitem="@layout/list_chart_data" />
-
-            </LinearLayout>
         </LinearLayout>
+
     </ScrollView>
+
 </layout>

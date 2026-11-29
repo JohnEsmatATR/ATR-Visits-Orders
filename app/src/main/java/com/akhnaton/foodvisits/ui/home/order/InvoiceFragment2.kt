@@ -95,6 +95,8 @@ class InvoiceFragment2 : Fragment() {
     var afterTax = 0.0
     var total = 0.0
     var totalFromApi = 0.0
+    var taxFromApi = 0.0
+    var totalWithoutTaxFromApi = 0.0
     private var isSavedBefore: Boolean? = false
     private var restoreOrder = false
     private var itemsSummaryList = mutableListOf<ItemsSummary>()
@@ -523,7 +525,7 @@ class InvoiceFragment2 : Fragment() {
 
     private fun updateTotal(isFromApi: Boolean) {
         Log.d("isFromAPi", isFromApi.toString())
-        if (isFromApi) total = totalFromApi
+        if (isFromApi) total = beforeTax
         else {
             if (selectedProducts.isNotEmpty()) Log.d(
                 "WHATselectedProducts",
@@ -538,7 +540,7 @@ class InvoiceFragment2 : Fragment() {
                 Log.d("WHATqty", it.IS_BACK_ORDER.toString())
                 Log.d("WHATqty", "--------------------------")
                 if (it.IS_BACK_ORDER == false || it.IS_BACK_ORDER == null)
-                    total += it.selectedQty * (it.ITEM_PRICE.toDouble() + it.TAX_AMOUNT.toDouble())
+                    total += it.selectedQty * (it.ITEM_PRICE.toDouble())
             }
         }
 
@@ -860,6 +862,8 @@ class InvoiceFragment2 : Fragment() {
                                     onOk = {
                                     })
                                 totalFromApi = data.order_total
+                                tax = data.order_tax
+                                beforeTax = data.order_total_without_tax
                                 itemsSummaryList = data.items_summary.toMutableList()
                                 Log.d("WHATitemsSummaryList", itemsSummaryList.toString())
                                 setRecycler(itemsSummaryList)

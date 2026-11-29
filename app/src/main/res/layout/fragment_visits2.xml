@@ -32,7 +32,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:layout_marginBottom="@dimen/_50sdp"
                     android:gravity="center"
                     android:text="@string/not_allowed_to_make_visits"
                     android:textColor="@color/colorPrimary"
@@ -179,7 +178,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="@dimen/_8sdp"
-                    android:layout_marginBottom="@dimen/_8sdp"
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                     tools:listitem="@layout/item_card2" />
 
@@ -204,7 +202,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:layout_marginBottom="@dimen/_50sdp"
                         android:alpha="0.7"
                         android:gravity="center"
                         android:text="@string/no_selected_products"

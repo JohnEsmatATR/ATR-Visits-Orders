@@ -765,268 +765,266 @@ class GpsVisitFragment : Fragment() {
     }
 
     private fun fetchData() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.status.collect {
-                    when (it) {
-                        is Visits2Status.Idle -> {}
-                        is Visits2Status.Loading -> dialog.show()
+        lifecycleScope.launch {
+            viewModel.status.collect {
+                when (it) {
+                    is Visits2Status.Idle -> {}
+                    is Visits2Status.Loading -> dialog.show()
 
-                        is Visits2Status.SaveVisitGps -> {
-                            dialog.dismiss()
-                            if (it.data.status == 200) {
-                                val data =
-                                    Gson().fromJson(
-                                        it.data.data,
-                                        Data::class.java
-                                    )
-                                //VISITS_APK
-                                var message = "${data.message}"
-                                if (data.is_suspended || data.has_open_order ||
-                                    !SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()
-                                ) {
-                                    message = "${data.message}"
-                                    DialogUtils.showResultDialog(
-                                        context = requireContext(),
-                                        message = message,
-                                        isSuccess = true,
-                                        showOkButton = true,
-                                        onOk = {
+                    is Visits2Status.SaveVisitGps -> {
+                        dialog.dismiss()
+                        if (it.data.status == 200) {
+                            val data =
+                                Gson().fromJson(
+                                    it.data.data,
+                                    Data::class.java
+                                )
+                            //VISITS_APK
+                            var message = "${data.message}"
+                            if (data.is_suspended || data.has_open_order ||
+                                !SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()
+                            ) {
+                                message = "${data.message}"
+                                DialogUtils.showResultDialog(
+                                    context = requireContext(),
+                                    message = message,
+                                    isSuccess = true,
+                                    showOkButton = true,
+                                    onOk = {
+                                        MainActivity.binding.navView2.visibility =
+                                            View.VISIBLE
+                                        findNavController().navigate(
+                                            R.id.toHome
+                                        )
+                                    }
+                                )
+                            } else {
+                                DialogUtils.showResultDialog(
+                                    context = requireContext(),
+                                    message = message,
+                                    isSuccess = true,
+                                    seconds = 2,
+                                    onAutoDismiss = {
+                                        if (grade == "A") {
+                                            val bundle = Bundle().apply {
+                                                putString("customerName", customerName)
+                                                putString("customerCode", customerCode)
+                                                putString("siteAddress", siteAddress)
+                                                putString(
+                                                    "customerPartySiteId",
+                                                    customerPartySiteId
+                                                )
+                                                putString("saleType", saleType)
+                                                putString("fragment", "Gps")
+                                                putString("visitId", visitId)
+                                            }
+
+                                            findNavController().navigate(
+                                                R.id.toOrderCreationCycle, bundle
+                                            )
+                                        } else {
                                             MainActivity.binding.navView2.visibility =
                                                 View.VISIBLE
                                             findNavController().navigate(
                                                 R.id.toHome
                                             )
                                         }
-                                    )
-                                } else {
-                                    DialogUtils.showResultDialog(
-                                        context = requireContext(),
-                                        message = message,
-                                        isSuccess = true,
-                                        seconds = 2,
-                                        onAutoDismiss = {
-                                            if (grade == "A") {
-                                                val bundle = Bundle().apply {
-                                                    putString("customerName", customerName)
-                                                    putString("customerCode", customerCode)
-                                                    putString("siteAddress", siteAddress)
-                                                    putString(
-                                                        "customerPartySiteId",
-                                                        customerPartySiteId
-                                                    )
-                                                    putString("saleType", saleType)
-                                                    putString("fragment", "Gps")
-                                                    putString("visitId", visitId)
-                                                }
-
-                                                findNavController().navigate(
-                                                    R.id.toOrderCreationCycle, bundle
-                                                )
-                                            } else {
-                                                MainActivity.binding.navView2.visibility =
-                                                    View.VISIBLE
-                                                findNavController().navigate(
-                                                    R.id.toHome
-                                                )
-                                            }
-                                        })
-                                }
-                            } else if (it.data.status == 400) {
-                                val data =
-                                    Gson().fromJson(
-                                        it.data.data,
-                                        Data::class.java
-                                    )
-                                if (data.wrong_zone == 1) {
-                                    DialogUtils.showResultDialog(
-                                        context = requireContext(),
-                                        message = "خطأ في الموقع",
-                                        description =
-                                            it.data.message,
-                                        isSuccess = false,
-                                        isLocation = true,
-                                        onReport = {
-                                            checkZoneFlag = "0"
-                                            if (isProm || isSuperProm) {
-                                                saveVisitGPSForPromoters(checkZoneFlag)
-                                            } else {
-                                                saveVisitGPS(checkZoneFlag)
-                                            }
-                                        },
-                                    )
-                                    //                                DialogUtils.showResultDialog(
-                                    //                                    context = requireContext(),
-                                    //                                    message = it.data.message,
-                                    //                                    isSuccess = false,
-                                    //                                    showYesNoButtons = true,
-                                    //                                    onYes = {
-                                    //                                        if (isProm || isSuperProm) {
-                                    //                                            saveVisitGPSForPromoters(checkZoneFlag)
-                                    //                                        } else {
-                                    //                                            saveVisitGPS(checkZoneFlag)
-                                    //                                        }
-                                    //                                    }
-                                    //                                )
-                                }
-                                if (it.data.message.contains("Rate")) {
-                                    DialogUtils.showResultDialog(
-                                        context = requireContext(),
-                                        message = it.data.message,
-                                        isSuccess = false,
-                                        showOkButton = true,
-                                        onOk = {
+                                    })
+                            }
+                        } else if (it.data.status == 400) {
+                            val data =
+                                Gson().fromJson(
+                                    it.data.data,
+                                    Data::class.java
+                                )
+                            if (data.wrong_zone == 1) {
+                                DialogUtils.showResultDialog(
+                                    context = requireContext(),
+                                    message = "خطأ في الموقع",
+                                    description =
+                                        it.data.message,
+                                    isSuccess = false,
+                                    isLocation = true,
+                                    onReport = {
+                                        checkZoneFlag = "0"
+                                        if (isProm || isSuperProm) {
+                                            saveVisitGPSForPromoters(checkZoneFlag)
+                                        } else {
+                                            saveVisitGPS(checkZoneFlag)
                                         }
-                                    )
-                                }
-                            } else if (it.data.status == 401) {
-                                lifecycleScope.launch {
-                                    viewModel.visitsIntent.send(
-                                        Visits2Intent.RefreshToken(
-                                            SharedPreferencesHelper.getInstance()
-                                                .getEmployeeId(),
-                                            SharedPreferencesHelper.getInstance().getUserToken()
-                                        )
-                                    )
-                                }
-                            } else {
+                                    },
+                                )
+                                //                                DialogUtils.showResultDialog(
+                                //                                    context = requireContext(),
+                                //                                    message = it.data.message,
+                                //                                    isSuccess = false,
+                                //                                    showYesNoButtons = true,
+                                //                                    onYes = {
+                                //                                        if (isProm || isSuperProm) {
+                                //                                            saveVisitGPSForPromoters(checkZoneFlag)
+                                //                                        } else {
+                                //                                            saveVisitGPS(checkZoneFlag)
+                                //                                        }
+                                //                                    }
+                                //                                )
+                            }
+                            if (it.data.message.contains("Rate")) {
                                 DialogUtils.showResultDialog(
                                     context = requireContext(),
                                     message = it.data.message,
                                     isSuccess = false,
                                     showOkButton = true,
                                     onOk = {
-                                        //                                    findNavController().popBackStack()
                                     }
                                 )
                             }
-                        }
-
-                        is Visits2Status.VisitsSelect -> {
-                            dialog.dismiss()
-                            binding.tvTimer.visibility = View.VISIBLE
-                            if (it.data.status == 200) {
-                                val data =
-                                    Gson().fromJson(
-                                        it.data.data,
-                                        com.akhnaton.foodvisits.data.model.visitesSelect.Data::class.java
+                        } else if (it.data.status == 401) {
+                            lifecycleScope.launch {
+                                viewModel.visitsIntent.send(
+                                    Visits2Intent.RefreshToken(
+                                        SharedPreferencesHelper.getInstance()
+                                            .getEmployeeId(),
+                                        SharedPreferencesHelper.getInstance().getUserToken()
                                     )
-                                val visitGoal = data.visit_goal
-                                val visabilty = data.visabilty
-                                val sendOrderNote = data.send_order_note
-
-                                val visitGoalStrings = visitGoal.map { it.name }
-                                val visabiltyStrings = visabilty.map { it.name }
-                                val sendOrderNoteStrings = sendOrderNote.map { it.name }
-
-                                val adapter1 = ArrayAdapter(
-                                    requireContext(),
-                                    android.R.layout.simple_dropdown_item_1line,
-                                    visitGoalStrings
                                 )
-                                if (visitGoal.size > 0) {
-                                    grade = visitGoal[0].id
-                                    binding.etVisitingPosition.setText(visitGoal[0].name)
-                                }
-                                binding.etVisitingPosition.setAdapter(adapter1)
-                                binding.etVisitingPosition.setOnItemClickListener { _, _, position, _ ->
-                                    val selectedPosition = visitGoal[position]
-                                    grade = selectedPosition.id
-                                }
-
-                                val adapter2 = ArrayAdapter(
-                                    requireContext(),
-                                    android.R.layout.simple_dropdown_item_1line,
-                                    visabiltyStrings
-                                )
-                                binding.etVisibility.setAdapter(adapter2)
-                                binding.etVisibility.setOnItemClickListener { _, _, position, _ ->
-                                    val selectedPosition = visabilty[position]
-                                    visibility = selectedPosition.id
-                                }
-
-                                val adapter3 = ArrayAdapter(
-                                    requireContext(),
-                                    android.R.layout.simple_dropdown_item_1line,
-                                    sendOrderNoteStrings
-                                )
-                                binding.etSendOrderNote.setAdapter(adapter3)
-                                binding.etSendOrderNote.setOnItemClickListener { _, _, position, _ ->
-                                    val selectedPosition = sendOrderNote[position]
-                                    anotherOrderType = selectedPosition.id
-                                }
-                            } else if (it.data.status == 401) {
-                                lifecycleScope.launch {
-                                    viewModel.visitsIntent.send(
-                                        Visits2Intent.RefreshToken(
-                                            SharedPreferencesHelper.getInstance()
-                                                .getEmployeeId(),
-                                            SharedPreferencesHelper.getInstance().getUserToken()
-                                        )
-                                    )
-                                }
-                            } else {
-                                DialogUtils.showResultDialog(
-                                    context = requireContext(),
-                                    message = it.data.message,
-                                    isSuccess = false,
-                                    showOkButton = true,
-                                    onOk = {
-                                        //                                    findNavController().popBackStack()
-                                    })
                             }
-                        }
-
-                        is Visits2Status.RefreshToken -> {
-                            dialog.dismiss()
-                            if (it.data.status == 200) {
-                                Log.d("WHATRefreshToken", "${it.data.message}")
-                                val data = Gson().fromJson(
-                                    it.data.data,
-                                    com.akhnaton.foodvisits.data.model.refreshToken.Data::class.java
-                                )
-                                SharedPreferencesHelper.getInstance().saveUserToken(data.TOKEN)
-                                SharedPreferencesHelper.getInstance()
-                                    .saveAllowedToMakeOrder(data.ALLOWED_TO_MAKE_ORDER)
-                                SharedPreferencesHelper.getInstance()
-                                    .saveAllowedToMakeReturn(data.ALLOWED_TO_MAKE_RETURN)
-                                SharedPreferencesHelper.getInstance()
-                                    .saveAllowedToMakeVisit(data.ALLOWED_TO_MAKE_VISIT)
-                                getData()
-                            } else {
-                                DialogUtils.showResultDialog(
-                                    context = requireContext(),
-                                    message = it.data.message,
-                                    isSuccess = false,
-                                    showOkButton = true,
-                                    onOk = {
-                                        SharedPreferencesHelper.getInstance().logOut()
-                                        startActivity(
-                                            Intent(
-                                                requireContext(), LoginActivity2::class.java
-                                            )
-                                        )
-                                        requireActivity().finishAffinity()
-                                    })
-                            }
-                        }
-
-                        is Visits2Status.Error -> {
-                            Log.d(TAG, "fetchData: ${it.error}")
-                            dialog.dismiss()
-
+                        } else {
                             DialogUtils.showResultDialog(
                                 context = requireContext(),
-                                message = it.error.toString(),
+                                message = it.data.message,
                                 isSuccess = false,
                                 showOkButton = true,
                                 onOk = {
+                                    //                                    findNavController().popBackStack()
                                 }
                             )
                         }
-
-                        else -> {}
                     }
+
+                    is Visits2Status.VisitsSelect -> {
+                        dialog.dismiss()
+                        binding.tvTimer.visibility = View.VISIBLE
+                        if (it.data.status == 200) {
+                            val data =
+                                Gson().fromJson(
+                                    it.data.data,
+                                    com.akhnaton.foodvisits.data.model.visitesSelect.Data::class.java
+                                )
+                            val visitGoal = data.visit_goal
+                            val visabilty = data.visabilty
+                            val sendOrderNote = data.send_order_note
+
+                            val visitGoalStrings = visitGoal.map { it.name }
+                            val visabiltyStrings = visabilty.map { it.name }
+                            val sendOrderNoteStrings = sendOrderNote.map { it.name }
+
+                            val adapter1 = ArrayAdapter(
+                                requireContext(),
+                                android.R.layout.simple_dropdown_item_1line,
+                                visitGoalStrings
+                            )
+                            if (visitGoal.size > 0) {
+                                grade = visitGoal[0].id
+                                binding.etVisitingPosition.setText(visitGoal[0].name)
+                            }
+                            binding.etVisitingPosition.setAdapter(adapter1)
+                            binding.etVisitingPosition.setOnItemClickListener { _, _, position, _ ->
+                                val selectedPosition = visitGoal[position]
+                                grade = selectedPosition.id
+                            }
+
+                            val adapter2 = ArrayAdapter(
+                                requireContext(),
+                                android.R.layout.simple_dropdown_item_1line,
+                                visabiltyStrings
+                            )
+                            binding.etVisibility.setAdapter(adapter2)
+                            binding.etVisibility.setOnItemClickListener { _, _, position, _ ->
+                                val selectedPosition = visabilty[position]
+                                visibility = selectedPosition.id
+                            }
+
+                            val adapter3 = ArrayAdapter(
+                                requireContext(),
+                                android.R.layout.simple_dropdown_item_1line,
+                                sendOrderNoteStrings
+                            )
+                            binding.etSendOrderNote.setAdapter(adapter3)
+                            binding.etSendOrderNote.setOnItemClickListener { _, _, position, _ ->
+                                val selectedPosition = sendOrderNote[position]
+                                anotherOrderType = selectedPosition.id
+                            }
+                        } else if (it.data.status == 401) {
+                            lifecycleScope.launch {
+                                viewModel.visitsIntent.send(
+                                    Visits2Intent.RefreshToken(
+                                        SharedPreferencesHelper.getInstance()
+                                            .getEmployeeId(),
+                                        SharedPreferencesHelper.getInstance().getUserToken()
+                                    )
+                                )
+                            }
+                        } else {
+                            DialogUtils.showResultDialog(
+                                context = requireContext(),
+                                message = it.data.message,
+                                isSuccess = false,
+                                showOkButton = true,
+                                onOk = {
+                                    //                                    findNavController().popBackStack()
+                                })
+                        }
+                    }
+
+                    is Visits2Status.RefreshToken -> {
+                        dialog.dismiss()
+                        if (it.data.status == 200) {
+                            Log.d("WHATRefreshToken", "${it.data.message}")
+                            val data = Gson().fromJson(
+                                it.data.data,
+                                com.akhnaton.foodvisits.data.model.refreshToken.Data::class.java
+                            )
+                            SharedPreferencesHelper.getInstance().saveUserToken(data.TOKEN)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeOrder(data.ALLOWED_TO_MAKE_ORDER)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeReturn(data.ALLOWED_TO_MAKE_RETURN)
+                            SharedPreferencesHelper.getInstance()
+                                .saveAllowedToMakeVisit(data.ALLOWED_TO_MAKE_VISIT)
+                            getData()
+                        } else {
+                            DialogUtils.showResultDialog(
+                                context = requireContext(),
+                                message = it.data.message,
+                                isSuccess = false,
+                                showOkButton = true,
+                                onOk = {
+                                    SharedPreferencesHelper.getInstance().logOut()
+                                    startActivity(
+                                        Intent(
+                                            requireContext(), LoginActivity2::class.java
+                                        )
+                                    )
+                                    requireActivity().finishAffinity()
+                                })
+                        }
+                    }
+
+                    is Visits2Status.Error -> {
+                        Log.d(TAG, "fetchData: ${it.error}")
+                        dialog.dismiss()
+
+                        DialogUtils.showResultDialog(
+                            context = requireContext(),
+                            message = it.error.toString(),
+                            isSuccess = false,
+                            showOkButton = true,
+                            onOk = {
+                            }
+                        )
+                    }
+
+                    else -> {}
                 }
             }
         }
@@ -1141,33 +1139,33 @@ class GpsVisitFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         binding.tvTimer.visibility = View.GONE
-        checkIn(insert = 1)
+//        checkIn(insert = 1)
 
-//        val savedStateHandle = findNavController()
-//            .currentBackStackEntry
-//            ?.savedStateHandle
-//
-//        checkIn = savedStateHandle?.get<String>("checkIn")
-//            ?: checkIn
-//
-//        currentTime = savedStateHandle?.get<String>("currentTime")
-//            ?: currentTime
-//
-//        if (
-//            checkIn.isNotBlank() &&
-//            currentTime.isNotBlank() &&
-//            !checkIn.equals("null", ignoreCase = true) &&
-//            !currentTime.equals("null", ignoreCase = true)
-//        ) {
-//            checkInTimeMillis = parseApiDate(checkIn)
-//            val apiCurrentTimeMillis = parseApiDate(currentTime)
-//            if (checkInTimeMillis > 0L && apiCurrentTimeMillis > 0L) {
-//                serverTimeOffsetMillis =
-//                    apiCurrentTimeMillis - System.currentTimeMillis()
-//                binding.tvTimer.visibility = View.VISIBLE
-//                startTimer()
-//            }
-//        }
+        val savedStateHandle = findNavController()
+            .currentBackStackEntry
+            ?.savedStateHandle
+
+        checkIn = savedStateHandle?.get<String>("checkIn")
+            ?: checkIn
+
+        currentTime = savedStateHandle?.get<String>("currentTime")
+            ?: currentTime
+
+        if (
+            checkIn.isNotBlank() &&
+            currentTime.isNotBlank() &&
+            !checkIn.equals("null", ignoreCase = true) &&
+            !currentTime.equals("null", ignoreCase = true)
+        ) {
+            checkInTimeMillis = parseApiDate(checkIn)
+            val apiCurrentTimeMillis = parseApiDate(currentTime)
+            if (checkInTimeMillis > 0L && apiCurrentTimeMillis > 0L) {
+                serverTimeOffsetMillis =
+                    apiCurrentTimeMillis - System.currentTimeMillis()
+                binding.tvTimer.visibility = View.VISIBLE
+                startTimer()
+            }
+        }
 
         RequestPermission().enableLocation(requireActivity())
         requestPermission.permissionCheck(requireActivity())

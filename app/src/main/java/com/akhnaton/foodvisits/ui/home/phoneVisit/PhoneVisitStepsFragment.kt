@@ -95,6 +95,7 @@ class PhoneVisitStepsFragment : Fragment() {
 
         //MainActivity.binding.navView2.visibility = View.VISIBLE
 
+        Log.d("WHAT", SharedPreferencesHelper.getInstance().isAllowedToMakeVisit().toString())
         if (SharedPreferencesHelper.getInstance().isAllowedToMakeVisit()) {
             binding.layoutVisits.visibility = View.VISIBLE
             binding.layoutNotAllowedToMakeVisits.visibility = View.GONE

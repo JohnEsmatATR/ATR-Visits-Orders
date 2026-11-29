@@ -220,7 +220,7 @@ class ProductAdapter(
             if (item.TOTAL_QUANTITY >= 0)
                 item.TOTAL_QUANTITY
             else
-                item.QUANTITY.toIntOrNull() ?: 0
+                item.QUANTITY.toString().toIntOrNull() ?: 0
 
         with(binding) {
             if (item.CHECKED && item.IS_BACK_ORDER == true) {

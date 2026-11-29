@@ -153,9 +153,9 @@ class LoginActivity2 : AppCompatActivity(), View.OnClickListener {
                                 if (data.USER_CATEGORY == "prom") true else false,
                                 true,
                                 if (data.USER_CATEGORY == "super" || data.USER_CATEGORY == "gsuper" || data.USER_CATEGORY == "sprPrmt") true else false,
-                                data.ALLOWED_TO_MAKE_ORDER,
-                                data.ALLOWED_TO_MAKE_RETURN,
-                                data.ALLOWED_TO_MAKE_VISIT,
+                                if (data.ALLOWED_TO_MAKE_ORDER == null) true else data.ALLOWED_TO_MAKE_ORDER,
+                                if (data.ALLOWED_TO_MAKE_RETURN == null) true else data.ALLOWED_TO_MAKE_RETURN,
+                                if (data.ALLOWED_TO_MAKE_VISIT == null) true else data.ALLOWED_TO_MAKE_VISIT,
                                 data.ALLOWED_TO_MAKE_RATE,
                                 if (data.USER_CATEGORY == "sprPrmt") true else false,
                                 data.ALLOWED_TO_APPROVE_VISIT,
@@ -313,7 +313,11 @@ class LoginActivity2 : AppCompatActivity(), View.OnClickListener {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             val firebaseToken = if (task.isSuccessful) task.result else "Not Available"
             if (!task.isSuccessful) {
-                Log.w("FCM", "Fetching FCM registration token failed: SERVICE_NOT_AVAILABLE", task.exception)
+                Log.w(
+                    "FCM",
+                    "Fetching FCM registration token failed: SERVICE_NOT_AVAILABLE",
+                    task.exception
+                )
             }
 
             Log.d("FCM", ">>> Sending login data:")

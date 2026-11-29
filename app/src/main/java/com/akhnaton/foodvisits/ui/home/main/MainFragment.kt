@@ -129,13 +129,13 @@ class MainFragment : Fragment() {
                                     binding.piechart.visibility = View.GONE
                                     binding.layoutZeroState.visibility = View.VISIBLE
                                     binding.tvOrderTypeTitle.visibility = View.GONE
-                                    binding.details.visibility = View.GONE
+                                    binding.recyclerChartData.visibility = View.GONE
                                 } else {
                                     binding.chartCard.visibility = View.VISIBLE
                                     binding.piechart.visibility = View.VISIBLE
                                     binding.layoutZeroState.visibility = View.GONE
                                     binding.tvOrderTypeTitle.visibility = View.VISIBLE
-                                    binding.details.visibility = View.VISIBLE
+                                    binding.recyclerChartData.visibility = View.VISIBLE
                                     setChart(list)
                                     setAdapterData(list)
                                 }

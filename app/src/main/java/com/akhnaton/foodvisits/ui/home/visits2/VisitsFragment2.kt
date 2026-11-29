@@ -93,6 +93,7 @@ class VisitsFragment2 : Fragment() {
             Visits2ViewModelFactory(requireContext())
         )[Visits2ViewModel::class.java]
 
+        Log.d("WHAT", SharedPreferencesHelper.getInstance().isAllowedToMakeVisit().toString())
         if (SharedPreferencesHelper.getInstance().isAllowedToMakeVisit()) {
             binding.layoutVisits.visibility = View.VISIBLE
             binding.layoutNotAllowedToMakeVisits.visibility = View.GONE

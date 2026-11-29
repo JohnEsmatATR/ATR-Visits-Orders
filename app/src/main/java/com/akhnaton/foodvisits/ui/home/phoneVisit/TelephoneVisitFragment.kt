@@ -444,7 +444,7 @@ class TelephoneVisitFragment : Fragment() {
                             var message = "${data.message}"
 
                             if (data.is_suspended || data.has_open_order ||
-                                !SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()) {
+                                SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()) {
                                 Log.d("WHATtele", "1")
                                 DialogUtils.showResultDialog(
                                     context = requireContext(),
