@@ -69,6 +69,9 @@ class ProductAdapter(
             }
             tvItemCode.text =
                 "كود: ${item.ITEM_CODE}"
+            tvTax.text = "ضريبة: ${NumberUtils.money(item.TAX_AMOUNT.toDoubleOrNull() ?: 0.0)} ${
+                holder.itemView.context.getString(R.string.currency)
+            }"
             tvPrice.text =
                 "${holder.itemView.context.getString(R.string.price2)}: ${NumberUtils.money(item.ITEM_PRICE.toDoubleOrNull() ?: 0.0)} ${
                     holder.itemView.context.getString(R.string.currency)
@@ -79,7 +82,8 @@ class ProductAdapter(
                 }"
             tvSegment2.text =
                 item.SEGMENT2
-            if (item.TOTAL_QUANTITY >= 0) {
+
+            if (item.TOTAL_QUANTITY > 0) {
                 tvQuantity.visibility = View.VISIBLE
                 tvQuantity.text =
                     "${holder.itemView.context.getString(R.string.quantity)}: ${item.TOTAL_QUANTITY}"
@@ -220,7 +224,7 @@ class ProductAdapter(
             if (item.TOTAL_QUANTITY >= 0)
                 item.TOTAL_QUANTITY
             else
-                item.QUANTITY.toIntOrNull() ?: 0
+                item.QUANTITY?.toIntOrNull() ?: 0
 
         with(binding) {
             if (item.CHECKED && item.IS_BACK_ORDER == true) {

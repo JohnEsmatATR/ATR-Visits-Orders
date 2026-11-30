@@ -78,6 +78,19 @@
                 android:textColor="@color/green"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvTax"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginEnd="@dimen/_4sdp"
+                android:background="@drawable/bg_rounded_grey"
+                android:backgroundTint="@color/background"
+                android:gravity="center"
+                android:padding="@dimen/_4sdp"
+                android:textColor="@color/black"
+                android:textSize="@dimen/_8ssp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvItemCode"

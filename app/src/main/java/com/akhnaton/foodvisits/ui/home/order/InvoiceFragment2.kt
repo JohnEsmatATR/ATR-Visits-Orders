@@ -269,31 +269,34 @@ class InvoiceFragment2 : Fragment() {
                 }
 
                 override fun onQuantityChanged(item: Product) {
-
-                    if (!item.clicked) {
-//                        item.clicked = true
-//                                getItemDetails(
-//                                    item.INVENTORY_ITEM_ID,
-//                                    priceListId,
-//                                    storeId
-//                                )
-                    }
-                    selectedProducts.firstOrNull { product ->
-                        product.ITEM_CODE == item.ITEM_CODE
-                    }?.let { product ->
-                        val updatedProduct = product.copy(
-                            selectedQty = item.selectedQty
-                        )
-                        val index = selectedProducts.indexOf(product)
-                        selectedProducts[index] = updatedProduct
-                    }
+                    //updates
+//                    if (!item.clicked) {
+////                        item.clicked = true
+////                                getItemDetails(
+////                                    item.INVENTORY_ITEM_ID,
+////                                    priceListId,
+////                                    storeId
+////                                )
+//                    }
+//                    selectedProducts.firstOrNull { product ->
+//                        product.ITEM_CODE == item.ITEM_CODE
+//                    }?.let { product ->
+//                        val updatedProduct = product.copy(
+//                            selectedQty = item.selectedQty
+//                        )
+//                        val index = selectedProducts.indexOf(product)
+//                        selectedProducts[index] = updatedProduct
+//                    }
+                    Log.d("WHATtotal", "totalFromApi=$totalFromApi")
                     updateTotal(false)
                     updateEmptyView()
                     calculateTotals()
                 }
 
                 override fun onDeleteClicked(item: Product) {
-                    val index = selectedProducts.indexOf(item)
+                    //updates
+                    //  val index = selectedProducts.indexOf(item)
+                    val index = selectedProducts.indexOfFirst { it === item }
                     if (index != -1) {
                         selectedProducts.removeAt(index)
                         orderAdapter.notifyItemRemoved(index)
@@ -451,9 +454,14 @@ class InvoiceFragment2 : Fragment() {
             val product = selectedProduct ?: return@setOnClickListener
             val qty =
                 binding.etQty.text.toString().toIntOrNull() ?: 1
+            //updates
+//            val existing =
+//                selectedProducts.firstOrNull {
+//                    it.ITEM_CODE == product.ITEM_CODE
+//                }
             val existing =
                 selectedProducts.firstOrNull {
-                    it.ITEM_CODE == product.ITEM_CODE
+                    it.ITEM_CODE == product.ITEM_CODE && it.IS_BACK_ORDER != true
                 }
             Log.d("WHATexist", existing.toString())
             Log.d("WHATexist", selectedProducts.size.toString())
@@ -521,30 +529,37 @@ class InvoiceFragment2 : Fragment() {
         }
     }
 
+//updates
+//    private fun updateTotal(isFromApi: Boolean) {
+//        Log.d("isFromAPi", isFromApi.toString())
+//        if (isFromApi) total = totalFromApi
+//        else {
+//            if (selectedProducts.isNotEmpty()) Log.d(
+//                "WHATselectedProducts",
+//                selectedProducts.last().toString()
+//            )
+//            total = 0.0
+//        }
+//
+//        binding.tvProductsCount.text =
+//            "${selectedProducts.size} أصناف"
+//
+//        binding.tvTotal.text =
+//            "${NumberUtils.money(total)} ${getString(R.string.currency)}"
+//    }
+
     private fun updateTotal(isFromApi: Boolean) {
-        Log.d("isFromAPi", isFromApi.toString())
-        if (isFromApi) total = totalFromApi
-        else {
-            if (selectedProducts.isNotEmpty()) Log.d(
-                "WHATselectedProducts",
-                selectedProducts.last().toString()
-            )
-            total = 0.0
-            selectedProducts.forEach {
-                Log.d("WHATqty", it.PRODUCT_NAME.toString())
-                Log.d("WHATqty", it.selectedQty.toString())
-                Log.d("WHATqty", it.ITEM_PRICE.toString())
-                Log.d("WHATqty", it.TAX_AMOUNT.toString())
-                Log.d("WHATqty", it.IS_BACK_ORDER.toString())
-                Log.d("WHATqty", "--------------------------")
-                if (it.IS_BACK_ORDER == false || it.IS_BACK_ORDER == null)
-                    total += it.selectedQty * (it.ITEM_PRICE.toDouble() + it.TAX_AMOUNT.toDouble())
-            }
+        total = if (isFromApi) {
+            totalFromApi
+        } else {
+            selectedProducts
+                .filter { it.IS_BACK_ORDER != true }
+                .sumOf { product ->
+                    product.selectedQty.toDouble() * product.ITEM_PRICE.toDouble()
+                }
         }
 
-        binding.tvProductsCount.text =
-            "${selectedProducts.size} أصناف"
-
+        binding.tvProductsCount.text = "${selectedProducts.size} أصناف"
         binding.tvTotal.text =
             "${NumberUtils.money(total)} ${getString(R.string.currency)}"
     }
@@ -744,25 +759,26 @@ class InvoiceFragment2 : Fragment() {
                 }
 
                 override fun onQuantityChanged(item: Product) {
-                    if (!item.clicked) {
-//                        item.clicked = true
-//                                getItemDetails(
-//                                    item.INVENTORY_ITEM_ID,
-//                                    priceListId,
-//                                    storeId
-//                                )
-                    }
-
-                    selectedProducts.firstOrNull { product ->
-                        product.ITEM_CODE == item.ITEM_CODE
-                    }?.let { product ->
-                        val updatedProduct = product.copy(
-                            selectedQty = item.selectedQty
-                        )
-                        val index = selectedProducts.indexOf(product)
-                        selectedProducts[index] = updatedProduct
-                    }
-
+                    //updates
+//                    if (!item.clicked) {
+////                        item.clicked = true
+////                                getItemDetails(
+////                                    item.INVENTORY_ITEM_ID,
+////                                    priceListId,
+////                                    storeId
+////                                )
+//                    }
+//
+//                    selectedProducts.firstOrNull { product ->
+//                        product.ITEM_CODE == item.ITEM_CODE
+//                    }?.let { product ->
+//                        val updatedProduct = product.copy(
+//                            selectedQty = item.selectedQty
+//                        )
+//                        val index = selectedProducts.indexOf(product)
+//                        selectedProducts[index] = updatedProduct
+//                    }
+                    Log.d("WHATtotal", "totalFromApi=$totalFromApi")
                     updateEmptyView()
                     updateTotal(false)
                     calculateTotals()
@@ -770,7 +786,9 @@ class InvoiceFragment2 : Fragment() {
                 }
 
                 override fun onDeleteClicked(item: Product) {
-                    val index = selectedProducts.indexOf(item)
+                    //updates
+//                    val index = selectedProducts.indexOf(item)
+                    val index = selectedProducts.indexOfFirst { it === item }
                     if (index != -1) {
                         selectedProducts.removeAt(index)
                         orderAdapter.notifyItemRemoved(index)
@@ -843,11 +861,11 @@ class InvoiceFragment2 : Fragment() {
                             ) { msg ->
                                 "- $msg"
                             } else it.saveOrderRes.message.firstOrNull().orEmpty()
+                        val data = Gson().fromJson(
+                            it.saveOrderRes.data,
+                            com.akhnaton.foodvisits.data.model.saveOrder.Data::class.java
+                        )
                         if (it.saveOrderRes.status == 200) {
-                            val data = Gson().fromJson(
-                                it.saveOrderRes.data,
-                                com.akhnaton.foodvisits.data.model.saveOrder.Data::class.java
-                            )
 //                            saveOptionsLocally(orderId, selectedOptionsArray.toString())
 
                             if (isSend == false) {
@@ -893,6 +911,10 @@ class InvoiceFragment2 : Fragment() {
                                 )
                             }
                         } else {
+                            if (data.items_summary != null) {
+                                itemsSummaryList = data.items_summary.toMutableList()
+                                setRecycler(itemsSummaryList)
+                            }
                             DialogUtils.showResultDialog(
                                 requireContext(),
                                 message,
@@ -979,8 +1001,10 @@ class InvoiceFragment2 : Fragment() {
                             val product = allProducts.firstOrNull() { pro ->
                                 pro.INVENTORY_ITEM_ID == data.INVENTORY_ITEM_ID
                             }
-                            product?.TOTAL_QUANTITY = data.QUANTITY.toInt()
-                            binding.etQty.hint = "${product?.TOTAL_QUANTITY}" ?: ""
+                            val qty = data.QUANTITY?.toIntOrNull() ?: 0
+                            product?.TOTAL_QUANTITY = qty
+                            binding.etQty.hint = qty.toString()
+
                             updateTotal(false)
                         } else if (it.data.status == 401) {
                             lifecycleScope.launch {

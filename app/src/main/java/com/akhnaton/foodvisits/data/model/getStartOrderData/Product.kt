@@ -11,7 +11,7 @@ data class Product(
     val MANDATORY_QOUTA: String?,
     val PERCENTAGE_RATE: String,
     val PRODUCT_NAME: String,
-    val QUANTITY: String,
+    val QUANTITY: String?,
     val QUANTITY_RATE: String,
     val QUOTA_QTY: String?,
     val RATE_TYPE: String?,
