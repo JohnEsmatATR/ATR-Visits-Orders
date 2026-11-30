@@ -47,8 +47,8 @@ class ChartInfoAdapter : RecyclerView.Adapter<ChartInfoAdapter.ViewHolder>() {
             percentage.setTextColor(color)
             percentage.text = "\u200E" + ((item.percentage * 100.0).roundToInt() / 100.0) + "%"
 
-            sellValue.text = "\u200E"+ " ج.م" + numberFormat.format(item.sell_value)
-            planValue.text = "\u200E"+ " ج.م" + numberFormat.format(item.plan_value)
+            sellValue.text =  numberFormat.format(item.sell_value) + " ج.م" + "\u200E"
+            planValue.text =  numberFormat.format(item.plan_value)+ " ج.م"+"\u200E"
 
             progress.progressTintList = ColorStateList.valueOf(color)
             progress.progress = item.percentage.toInt().coerceIn(0, 100)
