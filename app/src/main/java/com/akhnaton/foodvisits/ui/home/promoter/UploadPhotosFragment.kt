@@ -2,8 +2,13 @@ package com.akhnaton.foodvisits.ui.home.promoter
 
 import android.Manifest
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -39,7 +44,9 @@ import com.akhnaton.foodvisits.ui.auth.LoginActivity2
 import com.akhnaton.foodvisits.ui.home.visits.promoters.promoterCompetitorsActivity.PromoterCompetitorsViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -447,13 +454,12 @@ class UploadPhotosFragment : Fragment() {
 
         val creationDate = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.ENGLISH).format(Date())
 
-        val imageParts: Array<MultipartBody.Part?> = arrayOfNulls(selectedImages.size)
-
-        for (i in selectedImages.indices) {
-            imageParts[i] = uriToMultipart(selectedImages[i], i)
-        }
+        val images = selectedImages.toList()
 
         lifecycleScope.launch {
+            val imageParts: Array<MultipartBody.Part?> = withContext(Dispatchers.IO) {
+                Array(images.size) { i -> uriToMultipart(images[i], i) }
+            }
             viewModel.promoterIntent.send(
                 PromoterIntent.UploadImages(
                     appVersion = versionName.toBody(),
@@ -471,14 +477,39 @@ class UploadPhotosFragment : Fragment() {
     }
 
     private fun uriToMultipart(uri: Uri, index: Int): MultipartBody.Part? {
-        val contentResolver = requireContext().contentResolver
-        val inputStream = contentResolver.openInputStream(uri) ?: return null
-        val tempFile = File.createTempFile("upload_img_", ".jpg", requireContext().cacheDir)
-        FileOutputStream(tempFile).use { output ->
-            inputStream.copyTo(output)
+        val file = compressImage(requireContext(), uri) ?: return null
+        val requestFile = file.asRequestBody("image/*".toMediaTypeOrNull())
+        return MultipartBody.Part.createFormData("image[$index]", file.name, requestFile)
+    }
+
+    private fun compressImage(context: Context, uri: Uri): File? {
+        val resolver = context.contentResolver
+
+        val options = BitmapFactory.Options().apply {  inSampleSize = 2 }
+        var bitmap = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, options)
+        } ?: return null
+
+        val orientation = resolver.openInputStream(uri)?.use {
+            ExifInterface(it).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL
+            )
         }
-        val requestFile = tempFile.asRequestBody("image/*".toMediaTypeOrNull())
-        return MultipartBody.Part.createFormData("image[$index]", tempFile.name, requestFile)
+
+        val degrees = when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+        if (degrees != 0f) {
+            val matrix = Matrix().apply { postRotate(degrees) }
+            bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        }
+
+        val file = File.createTempFile("bundle_img_", ".jpg", context.cacheDir)
+        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 70, it) }
+        return file
     }
 
     private fun createImageUri(): Uri {
