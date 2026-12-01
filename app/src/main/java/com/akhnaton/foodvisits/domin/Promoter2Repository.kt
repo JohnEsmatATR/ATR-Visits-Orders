@@ -36,26 +36,14 @@ class Promoter2Repository {
     )
 
     suspend fun uploadImages(
-        appVersion: RequestBody?,
-        apiToken: RequestBody?,
         image: Array<MultipartBody.Part?>?,
-        created_by: RequestBody?,
-        creation_date: RequestBody?,
         customer_code: RequestBody?,
-        party_site_id: RequestBody?,
-        user_type: RequestBody?,
-        funNum: RequestBody?,
+        party_site_id: RequestBody?
     ) =
         retrofit.uploadImages(
-            appVersion,
-            apiToken,
             image,
-            created_by,
-            creation_date,
             customer_code,
             party_site_id,
-            user_type,
-            funNum
         )
 
 

@@ -29,8 +29,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.akhnaton.foodvisits.BuildConfig
 import androidx.recyclerview.widget.GridLayoutManager
 import com.akhnaton.foodvisits.R
 import com.akhnaton.foodvisits.data.model.checkInGPS.CheckInGPSReq
@@ -38,10 +36,8 @@ import com.akhnaton.foodvisits.data.statusValue.promoter2.PromoterIntent
 import com.akhnaton.foodvisits.data.statusValue.promoter2.PromoterStatus
 import com.akhnaton.foodvisits.databinding.FragmentUploadPhotosBinding
 import com.akhnaton.foodvisits.shared.DialogUtils
-import com.akhnaton.foodvisits.shared.ProgressDialogHelper
 import com.akhnaton.foodvisits.shared.SharedPreferencesHelper
 import com.akhnaton.foodvisits.ui.auth.LoginActivity2
-import com.akhnaton.foodvisits.ui.home.visits.promoters.promoterCompetitorsActivity.PromoterCompetitorsViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
@@ -72,8 +68,6 @@ class UploadPhotosFragment : Fragment() {
     private var hasRetriedAfterRefresh = false
 
     private val viewModel: PromoterViewModel by viewModels()
-
-    private val versionName = BuildConfig.VERSION_NAME
 
     var checkIn: String = ""
     var currentTime: String = ""
@@ -462,15 +456,9 @@ class UploadPhotosFragment : Fragment() {
             }
             viewModel.promoterIntent.send(
                 PromoterIntent.UploadImages(
-                    appVersion = versionName.toBody(),
-                    apiToken = apiToken.toBody(),
                     image = imageParts,
-                    created_by = employeeId.toBody(),
-                    creation_date = creationDate.toBody(),
                     customer_code = customerCode.toBody(),
-                    party_site_id = partySiteId.toBody(),
-                    user_type = "prom".toBody(),
-                    funNum = "1".toBody()
+                    party_site_id = partySiteId.toBody()
                 )
             )
         }

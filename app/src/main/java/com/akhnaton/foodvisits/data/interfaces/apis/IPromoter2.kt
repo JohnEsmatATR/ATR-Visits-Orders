@@ -35,15 +35,9 @@ interface IPromoter2 {
     @Multipart
     @POST(ConstantLinks.PROMOTER_UPLOAD_IMAGE)
     suspend fun uploadImages(
-        @Part("app_version") appVersion: RequestBody?,
-        @Part("api_token") apiToken: RequestBody?,
         @Part image: Array<MultipartBody.Part?>?,
-        @Part("created_by") created_by: RequestBody?,
-        @Part("creation_date") creation_date: RequestBody?,
         @Part("customer_code") customer_code: RequestBody?,
         @Part("party_site_id") party_site_id: RequestBody?,
-        @Part("user_type") user_type: RequestBody?,
-        @Part("PromoterImage1") funNum: RequestBody?,
     ): BaseResponse<SubmitStock>
 
 

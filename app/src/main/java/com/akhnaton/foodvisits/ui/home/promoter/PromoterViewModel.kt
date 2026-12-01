@@ -58,9 +58,7 @@ class PromoterViewModel : ViewModel() {
 
                     is PromoterIntent.GetCompetitorList -> fetchGetCompetitorList(it.appVersion)
                     is PromoterIntent.UploadImages -> fetchUploadImages(
-                        it.appVersion, it.apiToken, it.image, it.created_by,
-                        it.creation_date, it.customer_code, it.party_site_id,
-                        it.user_type, it.funNum
+                        it.image, it.customer_code, it.party_site_id
                     )
 
                     is PromoterIntent.CheckIn -> checkInGPS(
@@ -157,30 +155,18 @@ class PromoterViewModel : ViewModel() {
     }
 
     private fun fetchUploadImages(
-        appVersion: RequestBody?,
-        apiToken: RequestBody?,
         image: Array<MultipartBody.Part?>,
-        created_by: RequestBody?,
-        creation_date: RequestBody?,
         customer_code: RequestBody?,
         party_site_id: RequestBody?,
-        user_type: RequestBody?,
-        funNum: RequestBody?,
     ) {
         viewModelScope.launch {
             _status.value = PromoterStatus.Loading
             _status.value = try {
                 PromoterStatus.UploadImages(
                     Promoter2Repository().uploadImages(
-                        appVersion,
-                        apiToken,
                         image,
-                        created_by,
-                        creation_date,
                         customer_code,
-                        party_site_id,
-                        user_type,
-                        funNum
+                        party_site_id
                     )
                 )
             } catch (e: Exception) {

@@ -1,11 +1,15 @@
 package com.akhnaton.foodvisits.ui.home.personCoding
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.location.Geocoder
 import android.location.Location
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -1185,6 +1189,46 @@ class PersonCodingFragment : Fragment() {
         }
     }
 
+    private fun compressImage(context: Context, uri: Uri): File? {
+        val resolver = context.contentResolver
+
+        val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+        var bitmap = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, options)
+        } ?: return null
+
+        val orientation = resolver.openInputStream(uri)?.use {
+            ExifInterface(it).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL
+            )
+        }
+
+        val degrees = when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+        if (degrees != 0f) {
+            val matrix = Matrix().apply { postRotate(degrees) }
+            bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        }
+
+        val file = File.createTempFile("bundle_img_", ".jpg", context.cacheDir)
+        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 70, it) }
+        return file
+    }
+
+    private fun uriToCompressedPart(uri: Uri, partName: String): MultipartBody.Part? {
+        return try {
+            val file = compressImage(requireContext(), uri) ?: return null
+            val requestFile = file.asRequestBody("image/*".toMediaTypeOrNull())
+            MultipartBody.Part.createFormData(partName, file.name, requestFile)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun submitAddCustomer() {
         val lineId = selectedLine?.LINE_CODE
         val customerCode = selectedMainCustomer?.customer_code
@@ -1214,10 +1258,16 @@ class PersonCodingFragment : Fragment() {
         put("name_in_national_id", binding.customerCardName.text?.toString())
         put("address_in_national_id", binding.customerCardNumber.text?.toString())
 
-        val frontPart = frontIdImageUri?.let { uriToMultipartPart(it, "id_1") }
-        val backPart = backIdImageUri?.let { uriToMultipartPart(it, "id_2") }
+        val frontUri = frontIdImageUri
+        val backUri = backIdImageUri
 
         viewLifecycleOwner.lifecycleScope.launch {
+            val (frontPart, backPart) = withContext(Dispatchers.IO) {
+                Pair(
+                    frontUri?.let { uriToCompressedPart(it, "id_1") },
+                    backUri?.let { uriToCompressedPart(it, "id_2") }
+                )
+            }
             viewModel.customerIntent.send(
                 PersonIntent.AddCustomer(fields, frontPart, backPart)
             )
