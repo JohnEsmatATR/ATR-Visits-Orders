@@ -13,6 +13,7 @@ import com.akhnaton.foodvisits.data.model.getStartOrderData.SelectLists
 import com.akhnaton.foodvisits.data.model.startReturnData.Product
 import com.akhnaton.foodvisits.databinding.ItemProductBinding
 import com.akhnaton.foodvisits.shared.DialogUtils
+import com.akhnaton.foodvisits.shared.NumberUtils
 
 class ReturnsAdapter(
     private val list: MutableList<Product>,
@@ -60,23 +61,40 @@ class ReturnsAdapter(
 //                holder.binding.tvQuota.setTextColor(holder.binding.root.resources.getColor(R.color.green))
 //                "كوتة : ${item.QUOTA_QTY}"
 //            }
+
             tvItemCode.text =
                 "كود: ${item.ITEM_CODE}"
-            if (item.SAVED_ITEMS.isNotEmpty() && item.SAVED_ITEMS != null) {
+
+//            if (!item.SAVED_ITEMS.isNullOrEmpty() && !item.SAVED_ITEMS.isNotEmpty()) {
+//                tvPrice.visibility = View.VISIBLE
+//                tvCustPrice.visibility = View.VISIBLE
+//                tvPrice.text =
+//                    "${holder.itemView.context.getString(R.string.price2)}: ${item.SAVED_ITEMS[0].UNIT_PRICE} ${
+//                        holder.itemView.context.getString(R.string.currency)
+//                    }"
+//                tvCustPrice.text =
+//                    "${holder.itemView.context.getString(R.string.cust_price)}: ${item.SAVED_ITEMS[0].CUSTOMER_PRICE} ${
+//                        holder.itemView.context.getString(R.string.currency)
+//                    }"
+//            } else {
+//                tvPrice.visibility = View.GONE
+//                tvCustPrice.visibility = View.GONE
+//            }
+
+            val price = item.price?.toString()
+            val custPrice = item.cust_price?.toString()
+
+            if (!price.isNullOrBlank() && !custPrice.isNullOrBlank()) {
+                val currency = holder.itemView.context.getString(R.string.currency)
                 tvPrice.visibility = View.VISIBLE
                 tvCustPrice.visibility = View.VISIBLE
-                tvPrice.text =
-                    "${holder.itemView.context.getString(R.string.price2)}: ${item.SAVED_ITEMS[0].UNIT_PRICE} ${
-                        holder.itemView.context.getString(R.string.currency)
-                    }"
-                tvCustPrice.text =
-                    "${holder.itemView.context.getString(R.string.cust_price)}: ${item.SAVED_ITEMS[0].CUSTOMER_PRICE} ${
-                        holder.itemView.context.getString(R.string.currency)
-                    }"
+                tvPrice.text = "${holder.itemView.context.getString(R.string.price2)}: $price $currency"
+                tvCustPrice.text = "${holder.itemView.context.getString(R.string.cust_price)}: $custPrice $currency"
             } else {
                 tvPrice.visibility = View.GONE
                 tvCustPrice.visibility = View.GONE
             }
+
             tvSegment2.text =
                 item.SEGMENT2
             if (item.TOTAL_QUANTITY >= 0) {
@@ -87,6 +105,23 @@ class ReturnsAdapter(
                 tvQuantity.visibility = View.GONE
             }
 //            ivDelete.visibility = View.GONE
+
+            if (item.EXPIRATION_DATE == null) {
+                tvExpDate.visibility = View.GONE
+            } else {
+                tvExpDate.visibility = View.VISIBLE
+                tvExpDate.text = "تاريخ إنتهاء الصلاحية : ${item.EXPIRATION_DATE}"
+            }
+
+            if(item.TAX_AMOUNT == null){
+                tvTax.visibility = View.GONE
+            }
+            else{
+                tvTax.visibility = View.VISIBLE
+                tvTax.text = "ضريبة: ${NumberUtils.money(item.TAX_AMOUNT.toDoubleOrNull() ?: 0.0)} ${
+                    holder.itemView.context.getString(R.string.currency)
+                }"
+            }
 
             tvRequested.text =
                 etQty.text.toString()

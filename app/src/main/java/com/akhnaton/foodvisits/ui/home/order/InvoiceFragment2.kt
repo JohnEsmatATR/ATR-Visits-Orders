@@ -334,7 +334,7 @@ class InvoiceFragment2 : Fragment() {
             persistOrderState()
 
             findNavController().navigate(
-                R.id.toReturnOptions,
+                R.id.toReturns,
                 bundle,
                 androidx.navigation.NavOptions.Builder().setPopUpTo(
                     findNavController().graph.startDestinationId, true

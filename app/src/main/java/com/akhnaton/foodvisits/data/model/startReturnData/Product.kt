@@ -15,6 +15,8 @@ data class Product(
     var CHECKED: Boolean = false,
     var IS_BACK_ORDER: Boolean? = false,
     var clicked: Boolean = false,
+    val EXPIRATION_DATE: String?,
+    val TAX_AMOUNT: String,
     var cust_price: String = "",
     var price: String = "",
 )
