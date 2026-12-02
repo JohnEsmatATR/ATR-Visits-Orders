@@ -198,13 +198,13 @@ class ReturnsFragment : Fragment() {
 
         binding.btnAddOrder.setOnClickListener {
             Log.d("WHATisSavedBefore", isSavedBefore.toString())
-            if (isSavedBefore == false) {
-                DialogUtils.showResultDialog(
-                    requireContext(), "يجب اضافة طلبية أولا", false,
-                    showOkButton = true,
-                )
-                return@setOnClickListener
-            }
+//            if (isSavedBefore == false) {
+//                DialogUtils.showResultDialog(
+//                    requireContext(), "يجب اضافة مرتجع أولا", false,
+//                    showOkButton = true,
+//                )
+//                return@setOnClickListener
+//            }
 
             val bundle = Bundle().apply {
                 putString("customerPartySiteId", customerPartySiteId)
@@ -423,7 +423,7 @@ class ReturnsFragment : Fragment() {
             partySiteId = customerPartySiteId,
             send = if (send) "1" else "0",
             priceListId = damageListId,
-            paymentId = paymentId,
+//            paymentId = paymentId,
             items = items,
         )
 
