@@ -47,6 +47,7 @@ class ReturnsViewModel : ViewModel() {
                         it.orderId,
                         it.priceListId,
                     )
+                    is ReturnsIntent.GetReturnItems -> getReturnItems(it.returnId)
 
                     is ReturnsIntent.SaveReturn -> saveReturn(
                         it.saveReturnReq
@@ -95,7 +96,16 @@ class ReturnsViewModel : ViewModel() {
             }
         }
     }
-
+    private fun getReturnItems(returnId: String) {
+        viewModelScope.launch {
+            _status.value = ReturnsStatus.Loading
+            _status.value = try {
+                ReturnsStatus.GetReturnItems(ReturnsRepository().getReturnItems(returnId))
+            } catch (e: Exception) {
+                ReturnsStatus.Error(e.message)
+            }
+        }
+    }
     private fun saveReturn(saveReturnReq: SaveReturnReq) {
         Log.d("WHAT", "saveReturnVIEWMODEL")
         viewModelScope.launch {

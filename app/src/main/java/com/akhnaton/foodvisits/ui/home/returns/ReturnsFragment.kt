@@ -26,12 +26,12 @@ import com.akhnaton.foodvisits.data.model.getPriceLists.PriceId
 import com.akhnaton.foodvisits.data.model.getStartOrderData.SelectedOption
 import com.akhnaton.foodvisits.data.model.saveReturn.SaveReturnItemReq
 import com.akhnaton.foodvisits.data.model.saveReturn.SaveReturnReq
-import com.akhnaton.foodvisits.data.model.saveReturn.asMessage
 import com.akhnaton.foodvisits.data.model.startReturnData.Product
 import com.akhnaton.foodvisits.data.statusValue.returns.ReturnsIntent
 import com.akhnaton.foodvisits.data.statusValue.returns.ReturnsStatus
 import com.akhnaton.foodvisits.databinding.FragmentReturnsBinding
 import com.akhnaton.foodvisits.shared.DialogUtils
+import com.akhnaton.foodvisits.shared.NumberUtils
 import com.akhnaton.foodvisits.shared.ProgressDialogHelper
 import com.akhnaton.foodvisits.shared.SharedPreferencesHelper
 import com.akhnaton.foodvisits.ui.auth.LoginActivity2
@@ -84,6 +84,8 @@ class ReturnsFragment : Fragment() {
     private var selectedPrice: PRICES? = null
     private var isRefreshTokenCalled = false
     private var hasRetriedAfterRefresh = false
+    private var isEditReturn = false
+    private var savedReturnId = ""
     private val pendingRetries = mutableListOf<() -> Unit>()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -100,6 +102,9 @@ class ReturnsFragment : Fragment() {
         orderId = arguments?.getString("orderId").toString()
         storeId = arguments?.getString("storeId").toString()
         fromFragment = arguments?.getString("fragment").orEmpty()
+        isEditReturn = arguments?.getBoolean("isEditReturn", false) ?: false
+        savedReturnId = arguments?.getString("returnId").orEmpty()
+        updateButtonText()
 
 //        selectedPriceList = Gson().fromJson(
 //            arguments?.getString("priceList"),
@@ -206,22 +211,7 @@ class ReturnsFragment : Fragment() {
 //                return@setOnClickListener
 //            }
 
-            val bundle = Bundle().apply {
-                putString("customerPartySiteId", customerPartySiteId)
-                putString("saleType", saleType)
-                putString("orderId", orderId)
-                putString("storeId", storeId)
-                putString("fragment", fromFragment)
-                putBoolean("restoreOrder", true)
-            }
-
-            findNavController().navigate(
-                R.id.toInvoice,
-                bundle,
-                androidx.navigation.NavOptions.Builder().setPopUpTo(
-                    findNavController().graph.startDestinationId, true
-                ).build()
-            )
+            findNavController().popBackStack()
         }
 
         binding.cardBottom.setOnClickListener {
@@ -238,7 +228,7 @@ class ReturnsFragment : Fragment() {
 //                beforeTax = beforeTax.toString(),
 //                tax = tax.toString(),
 //                afterTax = afterTax.toString(),
-                total = total.toString(),
+                total = "${NumberUtils.money(total)} ${getString(R.string.currency)}",
                 listener = object : OrderSummaryBottomSheet.Listener {
 
                     override fun onSave() {
@@ -462,9 +452,8 @@ class ReturnsFragment : Fragment() {
         binding.tvProductsCount.text =
             "${selectedProducts.size} أصناف"
         binding.tvTotal.text =
-            String.format("%.2f %s", total, getString(R.string.currency))
+            "${NumberUtils.money(total)} ${getString(R.string.currency)}"
     }
-
     private fun calculateTotals() {
         totalQty = 0
         beforeTax = 0.0
@@ -620,7 +609,12 @@ class ReturnsFragment : Fragment() {
                             //message
                             Log.d(TAG, "raw messages: ${it.data.message}")
 
-                            val message = it.data.message.asMessage()
+                            val message =
+                                if (it.data.message.size > 1) it.data.message.joinToString(
+                                    "\n"
+                                ) { msg ->
+                                    "- $msg"
+                                } else it.data.message.firstOrNull().orEmpty()
                             Log.d(TAG, "after asMessage: $message")
 
                             Log.d(TAG, "SaveReturn status=${it.data.status} message=$message")
@@ -628,6 +622,18 @@ class ReturnsFragment : Fragment() {
 
                             when (it.data.status) {
                                 200 -> {
+                                    val saved = runCatching {
+                                        Gson().fromJson(
+                                            it.data.data,
+                                            com.akhnaton.foodvisits.data.model.saveReturn.Data::class.java
+                                        )
+                                    }.getOrNull()
+
+                                    saved?.items_summary?.forEach { s ->
+                                        selectedProducts.firstOrNull { p -> p.INVENTORY_ITEM_ID == s.INVENTORY_ITEM_ID }
+                                            ?.MESSAGE = s.MESSAGE.orEmpty()
+                                    }
+                                    orderAdapter.notifyDataSetChanged()
                                     if (isSend == true) {
 //                                        MainActivity.binding.navView2.visibility = View.VISIBLE
                                         DialogUtils.showResultDialog(
@@ -719,8 +725,47 @@ class ReturnsFragment : Fragment() {
                                 allProducts = data.products.toMutableList()
                                 binding.tvInvoice.text =
                                     "${getString(R.string._return)}: \u200E${returnId}\u200E"
+                                if (isEditReturn && savedReturnId.isNotEmpty()) {
+                                    returnId = savedReturnId
+                                    binding.tvInvoice.text = "${getString(R.string._return)}: \u200E${returnId}\u200E"
+                                    getReturnItems()
+                                }
                             } else if (it.data.status == 401) {
                                 handle401(it.data.message) { startReturnData() }
+                            } else {
+                                DialogUtils.showResultDialog(
+                                    requireContext(), it.data.message, false, showOkButton = true,
+                                )
+                            }
+
+                        }
+                        is ReturnsStatus.GetReturnItems -> {
+                            dialog.dismiss()
+                            if (it.data.status != 401) hasRetriedAfterRefresh = false
+                            if (it.data.status == 200) {
+                                val type = object : com.google.gson.reflect.TypeToken<
+                                        List<com.akhnaton.foodvisits.data.model.returnItems.ReturnItem>>() {}.type
+                                val items: List<com.akhnaton.foodvisits.data.model.returnItems.ReturnItem> =
+                                    Gson().fromJson(it.data.data, type) ?: emptyList()
+
+                                selectedProducts.clear()
+                                items.forEach { item ->
+                                    val product = allProducts.firstOrNull { p ->
+                                        p.INVENTORY_ITEM_ID == item.inventoryItemId
+                                    }
+                                    if (product != null) {
+                                        product.selectedQty = item.quantity?.toIntOrNull() ?: 1
+                                        product.price = item.unitPrice ?: "0"
+                                        product.cust_price = item.customerPrice ?: "0"
+                                        selectedProducts.add(product)
+                                    }
+                                }
+                                orderAdapter.notifyDataSetChanged()
+                                updateTotal()
+                                updateEmptyView()
+                                calculateTotals()
+                            } else if (it.data.status == 401) {
+                                handle401(it.data.message) { getReturnItems() }
                             } else {
                                 DialogUtils.showResultDialog(
                                     requireContext(), it.data.message, false, showOkButton = true,
@@ -779,7 +824,11 @@ class ReturnsFragment : Fragment() {
             }
         }
     }
-
+    private fun updateButtonText() {
+        binding.btnAddOrder.text = getString(
+            if (isEditReturn) R.string.edit_order else R.string.add_order2
+        )
+    }
     private fun goBackToVisits() {
         val nav = findNavController()
         if (fromFragment == "Telephone") {
@@ -809,7 +858,11 @@ class ReturnsFragment : Fragment() {
             )
         }
     }
-
+    private fun getReturnItems() {
+        lifecycleScope.launch {
+            viewModel.returnsIntent.send(ReturnsIntent.GetReturnItems(savedReturnId))
+        }
+    }
     private fun setupKeyboardInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val imeInsets = insets.getInsets(

@@ -58,7 +58,7 @@ class ProductAdapter(
                 tvExpDate.visibility = View.GONE
             } else {
                 tvExpDate.visibility = View.VISIBLE
-                tvExpDate.text = "تاريخ إنتهاء الصلاحية : ${item.EXPIRATION_DATE}"
+                tvExpDate.text = "تاريخ إنتهاء الصلاحية : \u200E${item.EXPIRATION_DATE}\u200E"
             }
             holder.binding.tvQuota.text = if (item.MANDATORY_QOUTA == "1") {
                 holder.binding.tvQuota.setTextColor(holder.binding.root.resources.getColor(R.color.red))
@@ -69,9 +69,6 @@ class ProductAdapter(
             }
             tvItemCode.text =
                 "كود: ${item.ITEM_CODE}"
-            tvTax.text = "ضريبة: ${NumberUtils.money(item.TAX_AMOUNT.toDoubleOrNull() ?: 0.0)} ${
-                holder.itemView.context.getString(R.string.currency)
-            }"
             tvPrice.text =
                 "${holder.itemView.context.getString(R.string.price2)}: ${NumberUtils.money(item.ITEM_PRICE.toDoubleOrNull() ?: 0.0)} ${
                     holder.itemView.context.getString(R.string.currency)
@@ -80,6 +77,9 @@ class ProductAdapter(
                 "${holder.itemView.context.getString(R.string.cust_price)}: ${NumberUtils.money(item.CUST_PRICE.toDoubleOrNull() ?: 0.0)} ${
                     holder.itemView.context.getString(R.string.currency)
                 }"
+            tvTax.text = "ضريبة: ${NumberUtils.money(item.TAX_AMOUNT.toDoubleOrNull() ?: 0.0)} ${
+                holder.itemView.context.getString(R.string.currency)
+            }"
             tvSegment2.text =
                 item.SEGMENT2
 

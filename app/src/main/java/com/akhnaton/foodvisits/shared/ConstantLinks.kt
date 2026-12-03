@@ -58,6 +58,7 @@ object ConstantLinks {
     const val COPY_PLAN = "Visit/copyPlan"
     const val GET_PENDING_VISITS_ENDPOINT = "Visit/getPendingVisitsForApproval"
     const val APPROVE_VISITS_ENDPOINT = "Visit/approveVisits"
+    const val GET_RETURN_ITEMS = "Return/getReturnItems"
     //----------------------------------------------------------------------------------------------
 
     private const val ROUTS_API = "web_food_visit/routes.php" // prod

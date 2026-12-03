@@ -30,6 +30,7 @@ class ReturnsRepository {
         orderId,
         priceListId,
     )
+    suspend fun getReturnItems(returnId: String) = retrofit.getReturnItems(returnId)
 
     suspend fun saveReturn(
         saveReturnReq: SaveReturnReq

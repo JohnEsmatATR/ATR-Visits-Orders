@@ -210,6 +210,7 @@
                     android:id="@+id/layoutAdd"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:visibility="gone"
                     android:layout_marginHorizontal="@dimen/_8sdp"
                     android:layout_marginTop="@dimen/_4sdp"
                     android:orientation="horizontal">
@@ -272,6 +273,9 @@
                         android:layout_height="match_parent"
                         android:layout_gravity="center"
                         android:text="@string/add"
+                        app:icon="@drawable/ic_plus"
+                        app:iconSize="@dimen/_16sdp"
+                        app:backgroundTint="@color/colorPrimary"
                         android:textSize="@dimen/_12sdp"
                         android:textStyle="bold"
                         app:cornerRadius="@dimen/_8sdp" />

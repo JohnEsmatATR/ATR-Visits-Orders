@@ -81,15 +81,15 @@ class ReturnsAdapter(
 //                tvCustPrice.visibility = View.GONE
 //            }
 
-            val price = item.price?.toString()
-            val custPrice = item.cust_price?.toString()
+            val price = item.price?.toDoubleOrNull()
+            val custPrice = item.cust_price?.toDoubleOrNull()
 
-            if (!price.isNullOrBlank() && !custPrice.isNullOrBlank()) {
+            if (price != null && custPrice != null) {
                 val currency = holder.itemView.context.getString(R.string.currency)
                 tvPrice.visibility = View.VISIBLE
                 tvCustPrice.visibility = View.VISIBLE
-                tvPrice.text = "${holder.itemView.context.getString(R.string.price2)}: $price $currency"
-                tvCustPrice.text = "${holder.itemView.context.getString(R.string.cust_price)}: $custPrice $currency"
+                tvPrice.text = "${holder.itemView.context.getString(R.string.price2)}: ${NumberUtils.money(price)} $currency"
+                tvCustPrice.text = "${holder.itemView.context.getString(R.string.cust_price)}: ${NumberUtils.money(custPrice)} $currency"
             } else {
                 tvPrice.visibility = View.GONE
                 tvCustPrice.visibility = View.GONE
@@ -97,13 +97,15 @@ class ReturnsAdapter(
 
             tvSegment2.text =
                 item.SEGMENT2
-            if (item.TOTAL_QUANTITY >= 0) {
-                tvQuantity.visibility = View.VISIBLE
-                tvQuantity.text =
-                    "${holder.itemView.context.getString(R.string.quantity)}: ${item.TOTAL_QUANTITY}"
-            } else {
-                tvQuantity.visibility = View.GONE
-            }
+//            if (item.TOTAL_QUANTITY >= 0) {
+//
+//                tvQuantity.visibility = View.VISIBLE
+//                tvQuantity.text =
+//                    "${holder.itemView.context.getString(R.string.quantity)}: ${item.TOTAL_QUANTITY}"
+//            } else {
+//                tvQuantity.visibility = View.GONE
+//            }
+            tvQuantity.visibility = View.GONE
 //            ivDelete.visibility = View.GONE
 
             if (item.EXPIRATION_DATE == null) {
@@ -128,12 +130,15 @@ class ReturnsAdapter(
 
             tvMessage.text = item.MESSAGE
 
-            if (item.MESSAGE != null) {
-                if (item.MESSAGE.isNotEmpty())
-                    tvMessage.visibility = View.VISIBLE
-                else
-                    tvMessage.visibility = View.GONE
-            }
+//            if (item.MESSAGE != null) {
+//                if (item.MESSAGE.isNotEmpty())
+//                    tvMessage.visibility = View.VISIBLE
+//                else
+//                    tvMessage.visibility = View.GONE
+//            }
+
+            tvMessage.text = item.MESSAGE
+            tvMessage.visibility = if (item.MESSAGE.isNullOrEmpty()) View.GONE else View.VISIBLE
 
             val qty = item.selectedQty
 
@@ -283,7 +288,7 @@ class ReturnsAdapter(
                     val totalPrice =
                         "${binding.root.context.getString(R.string.total)}: ${item.SAVED_ITEMS[0].TOTAL_VALUE.toDouble()}"
                     tvTotalPrice.text =
-                        "${totalPrice} ${binding.root.context.getString(R.string.currency)}"
+                        "${binding.root.context.getString(R.string.total)}: ${NumberUtils.money(item.SAVED_ITEMS[0].TOTAL_VALUE.toDoubleOrNull() ?: 0.0)}"
                 } else {
                     tvTotalPrice.visibility = View.GONE
                 }

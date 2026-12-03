@@ -18,7 +18,7 @@ sealed class ReturnsIntent {
         val orderId: String,
         val priceListId: String
     ) : ReturnsIntent()
-
+    data class GetReturnItems(val returnId: String) : ReturnsIntent()
     data class SaveReturn(
         val saveReturnReq: SaveReturnReq,
     ) : ReturnsIntent()
