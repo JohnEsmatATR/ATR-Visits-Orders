@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.akhnaton.foodvisits.R
 import com.akhnaton.foodvisits.data.model.getItemDetailsReturn.PRICES
 import com.akhnaton.foodvisits.databinding.ItemPriceBinding
+import com.akhnaton.foodvisits.shared.NumberUtils
 
 class PricesAdapter(
     private val prices: MutableList<PRICES>,
@@ -48,10 +49,10 @@ class PricesAdapter(
             val binding = ItemPriceBinding.bind(this)
 
             binding.rbOperand.text =
-                "${context.getString(R.string.return_price)} ${item.OPERAND} ${context.getString(R.string.currency)}"
+                "${context.getString(R.string.return_price)} ${NumberUtils.money(item.OPERAND.toDoubleOrNull() ?: 0.0)} ${context.getString(R.string.currency)}"
 
             binding.tvCustPrice.text =
-                "${context.getString(R.string.customer_price)} ${item.CUST_PRICE} ${context.getString(R.string.currency)}"
+                "${context.getString(R.string.customer_price)} ${NumberUtils.money(item.CUST_PRICE.toDoubleOrNull() ?: 0.0)} ${context.getString(R.string.currency)}"
 
             binding.rbOperand.isChecked = item.isSelected
 

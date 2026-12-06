@@ -35,13 +35,18 @@ class ProductBottomSheetAdapter(
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val item = filtered[position]
         holder.binding.tvProductName.text = item.PRODUCT_NAME
-        if (item.QUOTA_QTY == null) holder.binding.tvQuota.visibility = View.GONE
-        holder.binding.tvQuota.text = if (item.MANDATORY_QOUTA == "1") {
-            holder.binding.tvQuota.setTextColor(holder.binding.root.resources.getColor(R.color.red))
-            "كوتة إجبارية : ${item.QUOTA_QTY}"
+        if (item.QUOTA_QTY == null) {
+            holder.binding.tvQuota.visibility = View.GONE
         } else {
-            holder.binding.tvQuota.setTextColor(holder.binding.root.resources.getColor(R.color.green))
-            "كوتة : ${item.QUOTA_QTY}"
+            holder.binding.tvQuota.visibility = View.VISIBLE
+            val res = holder.binding.root.resources
+            if (item.MANDATORY_QOUTA == "1") {
+                holder.binding.tvQuota.setTextColor(res.getColor(R.color.red))
+                holder.binding.tvQuota.text = "كوتة إجبارية : ${item.QUOTA_QTY}"
+            } else {
+                holder.binding.tvQuota.setTextColor(res.getColor(R.color.green))
+                holder.binding.tvQuota.text = "كوتة : ${item.QUOTA_QTY}"
+            }
         }
         holder.binding.tvCategory.text = item.SEGMENT2
         holder.binding.tvPrice.text = "السعر : ${NumberUtils.money(item.CUST_PRICE.toDoubleOrNull() ?: 0.0)} ج.م "

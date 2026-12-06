@@ -162,12 +162,12 @@
         <action
             android:id="@+id/toVisitPhone"
             app:destination="@id/visitPhoneFragment" />
-<!--        <action-->
-<!--            android:id="@+id/toReturns"-->
-<!--            app:destination="@id/returnsFragment" />-->
         <action
-            android:id="@+id/toReturnOptions"
-            app:destination="@id/returnOptionsFragment" />
+            android:id="@+id/toReturns"
+            app:destination="@id/returnsFragment" />
+<!--        <action-->
+<!--            android:id="@+id/toReturnOptions"-->
+<!--            app:destination="@id/returnOptionsFragment" />-->
     </fragment>
 
     <fragment

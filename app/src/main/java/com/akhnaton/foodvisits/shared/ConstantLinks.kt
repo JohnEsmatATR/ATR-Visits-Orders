@@ -66,6 +66,7 @@ object ConstantLinks {
     const val SAVE_BUNDLE_VISIT = "visit/saveBundleVisit"
     const val GET_CHART_INFO = "chartInfo/GetUserSellAndPlanValue"
 
+    const val GET_RETURN_ITEMS = "Return/getReturnItems"
     //----------------------------------------------------------------------------------------------
 
     private const val ROUTS_API = "web_food_visit/routes.php" // prod

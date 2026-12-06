@@ -24,8 +24,8 @@ data class SaveReturnReq(
     @SerializedName("PRICE_LIST_ID")
     val priceListId: Int,
 
-    @SerializedName("payment_id")
-    val paymentId: Int,
+//    @SerializedName("payment_id")
+//    val paymentId: Int,
 
     @SerializedName("items")
     val items: Map<String, SaveReturnItemReq>

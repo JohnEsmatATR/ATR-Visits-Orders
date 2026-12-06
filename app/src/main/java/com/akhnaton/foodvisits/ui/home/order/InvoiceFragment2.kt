@@ -95,14 +95,12 @@ class InvoiceFragment2 : Fragment() {
     var afterTax = 0.0
     var total = 0.0
     var totalFromApi = 0.0
-    var taxFromApi = 0.0
-    var totalWithoutTaxFromApi = 0.0
     private var isSavedBefore: Boolean? = false
-    private var restoreOrder = false
+    private var hasReturn = false
     private var itemsSummaryList = mutableListOf<ItemsSummary>()
 
-    private lateinit var selectedOptionsArray: JSONArray
     private var orderSelects = mutableMapOf<String, String>()
+    private var canNavigateToReturn = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -115,34 +113,8 @@ class InvoiceFragment2 : Fragment() {
 
         isEdit = arguments?.getBoolean("isEdit", false)
         visitId = arguments?.getString("visitId").orEmpty()
-        restoreOrder = arguments?.getBoolean("restoreOrder", false) == true &&
-                OrderStateHolder.orderId != null
-        Log.d(
-            "WHATrestore",
-            "restoreOrder=$restoreOrder isEdit=$isEdit holderOrderId=${OrderStateHolder.orderId} argRestore=${
-                arguments?.getBoolean(
-                    "restoreOrder",
-                    false
-                )
-            }"
-        )
-        if (restoreOrder) {
-            orderId = OrderStateHolder.orderId!!
-            customerPartySiteId = OrderStateHolder.customerPartySiteId!!
-            customerCode = OrderStateHolder.customerCode.orEmpty()
-            saleType = OrderStateHolder.saleType!!
-            storeId = OrderStateHolder.storeId.orEmpty()
-            priceListId = OrderStateHolder.priceListId.orEmpty()
-            visitId = OrderStateHolder.visitId
-            isSavedBefore = OrderStateHolder.isSavedBefore
-            orderSelects = OrderStateHolder.orderSelects.toMutableMap()
-            selectedProducts.clear()
-            selectedProducts.addAll(OrderStateHolder.selectedProducts)
-            customerName = ""
-            siteAddress = ""
-            getStartOrderData()
-        } else if (!isEdit!!) {
-            OrderStateHolder.clear()
+
+        if (!isEdit!!) {
             customerName = arguments?.getString("customerName").toString()
             customerCode = arguments?.getString("customerCode").toString()
             siteAddress = arguments?.getString("siteAddress").toString()
@@ -153,46 +125,7 @@ class InvoiceFragment2 : Fragment() {
 
             getStartOrderData()
 
-
-//            selectedOptionsJson = arguments?.getString("selectedOptions").toString()
-//
-//            val type = object : TypeToken<List<SelectedOption>>() {}.type
-//            val selectedOptions: List<SelectedOption> = Gson().fromJson(
-//                selectedOptionsJson, type
-//            )
-//            paymentId = selectedOptions.firstOrNull {
-//                it.key == "payment_terms"
-//            }?.id ?: "106014"
-//            warehouseId = selectedOptions.firstOrNull {
-//                it.key == "warehouse_type"
-//            }?.id
-//            saleTypeId = selectedOptions.firstOrNull {
-//                it.key == "sale_type"
-//            }?.id
-//            bonus = selectedOptions.firstOrNull {
-//                it.key == "bonus"
-//            }?.id
-
             selectedOptionsJson = arguments?.getString("selectedOptions") ?: "[]"
-
-
-            // selectedOptionsArray = JSONArray(selectedOptionsJson)
-
-//             Keep every option, including options with unknown keys.
-//            val selectedOptions = (0 until selectedOptionsArray.length()).map { index ->
-//                selectedOptionsArray.getJSONObject(index)
-//            }
-//            // Create a dynamic map: option key -> option ID.
-//            val optionIds = selectedOptions.associate { option ->
-//                option.optString("key") to option.optString("id")
-//            }
-
-            // Existing fields, if you still need them:
-//            paymentId = optionIds["payment_terms"] ?: "106014"
-//            warehouseId = optionIds["warehouse_type"]
-//            saleTypeId = optionIds["sale_type"]
-//            bonus = optionIds["bonus"]
-
 
             val listsJson = arguments?.getString("selectLists")
             if (!listsJson.isNullOrBlank()) {
@@ -215,15 +148,8 @@ class InvoiceFragment2 : Fragment() {
             orderData = Gson().fromJson(
                 orderJson, com.akhnaton.foodvisits.data.model.getList.Data::class.java
             )
+            hasReturn = orderData.HAS_RETURN
             paymentId = orderData.PAYMENT_TERM_ID
-
-//            selectedOptionsArray = loadOptionsLocally(OrigSysDocumentRef)
-//                ?: JSONArray().put(
-//                    org.json.JSONObject()
-//                        .put("key", "payment_id")
-//                        .put("id", orderData.PAYMENT_TERM_ID)
-//                )
-//            paymentId = "106014"
 
             customerCode = orderData.CUSTOMER_CODE
             customerPartySiteId = orderData.PARTY_SITE_ID
@@ -234,16 +160,30 @@ class InvoiceFragment2 : Fragment() {
             Log.d("WHAT", orderJson.toString())
             Log.d("WHAT", orderData.toString())
         }
+        if (::orderId.isInitialized) {
+            binding.tvInvoice.text = "${getString(R.string.invoice)}: \u200E${orderId}\u200E"
+        }
 
         dialog = ProgressDialogHelper().showAlertProgress(requireContext(), "Loading..")
         dialog.hide()
-
-        //MainActivity.binding.navView2.visibility = View.GONE
-
         if (SharedPreferencesHelper.getInstance().isAllowedToMakeReturn())
             binding.btnAddReturn.visibility = View.VISIBLE
         else
             binding.btnAddReturn.visibility = View.GONE
+
+        //hasReturn
+        updateReturnButtonText()
+
+        findNavController().currentBackStackEntry?.savedStateHandle
+            ?.getLiveData<Boolean>("hasReturn")
+            ?.observe(viewLifecycleOwner) { saved ->
+                if (saved == true) {
+                    hasReturn = true
+                    updateReturnButtonText()
+                }
+            }
+
+
         backPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 DialogUtils.showResultDialog(
@@ -271,31 +211,14 @@ class InvoiceFragment2 : Fragment() {
                 }
 
                 override fun onQuantityChanged(item: Product) {
-
-                    if (!item.clicked) {
-//                        item.clicked = true
-//                                getItemDetails(
-//                                    item.INVENTORY_ITEM_ID,
-//                                    priceListId,
-//                                    storeId
-//                                )
-                    }
-                    selectedProducts.firstOrNull { product ->
-                        product.ITEM_CODE == item.ITEM_CODE
-                    }?.let { product ->
-                        val updatedProduct = product.copy(
-                            selectedQty = item.selectedQty
-                        )
-                        val index = selectedProducts.indexOf(product)
-                        selectedProducts[index] = updatedProduct
-                    }
+                    Log.d("WHATtotal", "totalFromApi=$totalFromApi")
                     updateTotal(false)
                     updateEmptyView()
                     calculateTotals()
                 }
 
                 override fun onDeleteClicked(item: Product) {
-                    val index = selectedProducts.indexOf(item)
+                    val index = selectedProducts.indexOfFirst { it === item }
                     if (index != -1) {
                         selectedProducts.removeAt(index)
                         orderAdapter.notifyItemRemoved(index)
@@ -311,12 +234,20 @@ class InvoiceFragment2 : Fragment() {
             adapter = orderAdapter
         }
         updateEmptyView()
+        if (selectedProducts.isNotEmpty()) refreshUi()
 
         binding.btnAddReturn.setOnClickListener {
             Log.d("WHATisSavedBefore", isSavedBefore.toString())
             if (isSavedBefore == false && !isEdit!!) {
                 DialogUtils.showResultDialog(
                     requireContext(), "يجب اضافة طلبية أولا", false,
+                    showOkButton = true,
+                )
+                return@setOnClickListener
+            }
+            if (!canNavigateToReturn) {
+                DialogUtils.showResultDialog(
+                    requireContext(), "يجب اضافة طلبية تحتوي علي أصناف وليست Back Order", false,
                     showOkButton = true,
                 )
                 return@setOnClickListener
@@ -329,16 +260,10 @@ class InvoiceFragment2 : Fragment() {
                 putString("orderId", orderId)
                 putString("storeId", storeId)
                 putString("customerCode", customerCode)
+                putString("returnId", if (isEdit == true && hasReturn) orderData.RETURN_ID.orEmpty() else "")
+                putBoolean("isEditReturn", isEdit == true && hasReturn)
             }
-            persistOrderState()
-
-            findNavController().navigate(
-                R.id.toReturnOptions,
-                bundle,
-                androidx.navigation.NavOptions.Builder().setPopUpTo(
-                    findNavController().graph.startDestinationId, true
-                ).build()
-            )
+            findNavController().navigate(R.id.toReturns, bundle)
         }
 
         binding.cardBottom.setOnClickListener {
@@ -455,7 +380,7 @@ class InvoiceFragment2 : Fragment() {
                 binding.etQty.text.toString().toIntOrNull() ?: 1
             val existing =
                 selectedProducts.firstOrNull {
-                    it.ITEM_CODE == product.ITEM_CODE
+                    it.ITEM_CODE == product.ITEM_CODE && it.IS_BACK_ORDER != true
                 }
             Log.d("WHATexist", existing.toString())
             Log.d("WHATexist", selectedProducts.size.toString())
@@ -470,49 +395,30 @@ class InvoiceFragment2 : Fragment() {
                     showOkButton = true,
                 )
                 return@setOnClickListener
-//                existing.selectedQty += qty
-//                orderAdapter.notifyItemChanged(
-//                    selectedProducts.indexOf(existing)
-//                )
             }
 
             updateTotal(false)
             updateEmptyView()
             calculateTotals()
-//            updateTotal()
             binding.etSearch.text = ""
             binding.etQty.text?.clear()
             binding.layoutAdd.visibility = View.GONE
             selectedProduct = null
         }
-        if (restoreOrder) {
-            binding.tvInvoice.text = "${getString(R.string.invoice)}: \u200E${orderId}\u200E"
-            refreshUi()
-        }
+
 
         fetchData()
-    }
-
-    private fun persistOrderState() {
-        OrderStateHolder.apply {
-            this.orderId = this@InvoiceFragment2.orderId
-            this.customerPartySiteId = this@InvoiceFragment2.customerPartySiteId
-            this.customerCode = this@InvoiceFragment2.customerCode
-            this.saleType = this@InvoiceFragment2.saleType
-            this.storeId = this@InvoiceFragment2.storeId
-            this.priceListId = this@InvoiceFragment2.priceListId
-            this.visitId = this@InvoiceFragment2.visitId
-            this.isSavedBefore = true
-            this.selectedProducts = this@InvoiceFragment2.selectedProducts.toMutableList()
-            this.orderSelects = this@InvoiceFragment2.orderSelects.toMutableMap()
-        }
     }
 
     private fun finishInitialLoad() {
         if (pendingInitialLoads > 0) pendingInitialLoads--
         if (pendingInitialLoads == 0) dialog.dismiss()
     }
-
+    private fun updateReturnButtonText() {
+        binding.btnAddReturn.text = getString(
+            if (hasReturn) R.string.edit_return else R.string.add_return2
+        )
+    }
     private fun updateEmptyView() {
         if (selectedProducts.isEmpty()) {
             binding.llZeroState.visibility = View.VISIBLE
@@ -524,29 +430,17 @@ class InvoiceFragment2 : Fragment() {
     }
 
     private fun updateTotal(isFromApi: Boolean) {
-        Log.d("isFromAPi", isFromApi.toString())
-        if (isFromApi) total = beforeTax
-        else {
-            if (selectedProducts.isNotEmpty()) Log.d(
-                "WHATselectedProducts",
-                selectedProducts.last().toString()
-            )
-            total = 0.0
-            selectedProducts.forEach {
-                Log.d("WHATqty", it.PRODUCT_NAME.toString())
-                Log.d("WHATqty", it.selectedQty.toString())
-                Log.d("WHATqty", it.ITEM_PRICE.toString())
-                Log.d("WHATqty", it.TAX_AMOUNT.toString())
-                Log.d("WHATqty", it.IS_BACK_ORDER.toString())
-                Log.d("WHATqty", "--------------------------")
-                if (it.IS_BACK_ORDER == false || it.IS_BACK_ORDER == null)
-                    total += it.selectedQty * (it.ITEM_PRICE.toDouble())
-            }
+        total = if (isFromApi) {
+            totalFromApi
+        } else {
+            selectedProducts
+                .filter { it.IS_BACK_ORDER != true }
+                .sumOf { product ->
+                    product.selectedQty.toDouble() * product.ITEM_PRICE.toDouble()
+                }
         }
 
-        binding.tvProductsCount.text =
-            "${selectedProducts.size} أصناف"
-
+        binding.tvProductsCount.text = "${selectedProducts.size} أصناف"
         binding.tvTotal.text =
             "${NumberUtils.money(total)} ${getString(R.string.currency)}"
     }
@@ -620,6 +514,10 @@ class InvoiceFragment2 : Fragment() {
             "MATCH",
             "selectedProducts size = ${selectedProducts.size}"
         )
+
+        canNavigateToReturn = selectedProducts.any { it.IS_BACK_ORDER == false }
+        Log.d("MATCH1", "${canNavigateToReturn}")
+
         selectedProducts.forEachIndexed { index, product ->
             Log.d(
                 "MATCH",
@@ -664,20 +562,6 @@ class InvoiceFragment2 : Fragment() {
     }
 
     private fun saveOrder(send: Boolean) {
-
-//        val items = if (isSavedBefore == false) {
-//            selectedProducts.mapIndexed { index, product ->
-//                (index + 1).toString() to SaveOrderItemReq(
-//                    inventoryItemId = product.INVENTORY_ITEM_ID.toInt(),
-//                    quantity = product.selectedQty
-//                )
-//            }.toMap()
-//        } else {
-//            ProductMapper.mapItemsSummaryToRequest(
-//                itemsSummaryList,
-//                selectedProducts
-//            )
-//        }
         Log.d("WHATmap", selectedProducts.toString())
         val items = selectedProducts.mapIndexed { index, product ->
             (index + 1).toString() to SaveOrderItemReq(
@@ -692,29 +576,14 @@ class InvoiceFragment2 : Fragment() {
             orderType = saleType,
             deviceType = "android",
             send = if (send) "1" else "0",
-//            warehouseType = warehouseId ?: "",
-//            paymentId = paymentId?.toIntOrNull() ?: 106014,
             items = items,
             visitId = visitId
         )
 
         val gson = Gson()
 
-        // Convert the fixed fields to JSON.
         val requestJson = gson.toJsonTree(request).asJsonObject
 
-        // Add every dynamic option.
-//        for (i in 0 until selectedOptionsArray.length()) {
-//            val option = selectedOptionsArray.optJSONObject(i) ?: continue
-//
-//            val key = option.optString("key")
-//            if (key.isBlank() || key == "null") continue
-//
-//            val value = option.opt("id") ?: continue
-//
-//            requestJson.add(key, JsonPrimitive(value.toString()))
-//        }
-//selects map =>
         orderSelects.forEach { (key, value) ->
             requestJson.add(key, JsonPrimitive(value))
         }
@@ -734,6 +603,9 @@ class InvoiceFragment2 : Fragment() {
             allProducts
         ) as MutableList<Product>
 
+        canNavigateToReturn = selectedProducts.any { it.IS_BACK_ORDER == false }
+        Log.d("MATCH2", "${canNavigateToReturn}")
+
         Log.d("WHATyouSay2", allSummaries.toString())
         Log.d("WHATyouSay2", selectedProducts.toString())
 
@@ -746,25 +618,7 @@ class InvoiceFragment2 : Fragment() {
                 }
 
                 override fun onQuantityChanged(item: Product) {
-                    if (!item.clicked) {
-//                        item.clicked = true
-//                                getItemDetails(
-//                                    item.INVENTORY_ITEM_ID,
-//                                    priceListId,
-//                                    storeId
-//                                )
-                    }
-
-                    selectedProducts.firstOrNull { product ->
-                        product.ITEM_CODE == item.ITEM_CODE
-                    }?.let { product ->
-                        val updatedProduct = product.copy(
-                            selectedQty = item.selectedQty
-                        )
-                        val index = selectedProducts.indexOf(product)
-                        selectedProducts[index] = updatedProduct
-                    }
-
+                    Log.d("WHATtotal", "totalFromApi=$totalFromApi")
                     updateEmptyView()
                     updateTotal(false)
                     calculateTotals()
@@ -772,7 +626,9 @@ class InvoiceFragment2 : Fragment() {
                 }
 
                 override fun onDeleteClicked(item: Product) {
-                    val index = selectedProducts.indexOf(item)
+                    //updates
+//                    val index = selectedProducts.indexOf(item)
+                    val index = selectedProducts.indexOfFirst { it === item }
                     if (index != -1) {
                         selectedProducts.removeAt(index)
                         orderAdapter.notifyItemRemoved(index)
@@ -793,7 +649,7 @@ class InvoiceFragment2 : Fragment() {
     }
 
     private fun fetchData() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             viewModel.status.collect {
                 when (it) {
                     is Order2Status.Idle -> {}
@@ -806,8 +662,8 @@ class InvoiceFragment2 : Fragment() {
                             val data = Gson().fromJson(
                                 it.data.data, Data::class.java
                             )
-                            if (isEdit!!) getItems()
-                            if (!isEdit!! && !restoreOrder) orderId = data.invoice_number
+                            if (isEdit!! ) getItems()
+                            if (!isEdit!!) orderId = data.invoice_number
                             priceListId = data.price_list_id
                             storeId = data.store_id
                             val ltrNumber = "\u200E${orderId}\u200E"
@@ -816,9 +672,9 @@ class InvoiceFragment2 : Fragment() {
 
                             allProducts = data.products.toMutableList()
 
-                            if (isEdit == true) {
-                                prefillOrderSelections()
-                            }
+//                            if (isEdit == true) {
+//                                prefillOrderSelections()
+//                            }
 
                         } else if (it.data.status == 401) {
                             lifecycleScope.launch {
@@ -845,15 +701,16 @@ class InvoiceFragment2 : Fragment() {
                             ) { msg ->
                                 "- $msg"
                             } else it.saveOrderRes.message.firstOrNull().orEmpty()
+                        val data = Gson().fromJson(
+                            it.saveOrderRes.data,
+                            com.akhnaton.foodvisits.data.model.saveOrder.Data::class.java
+                        )
                         if (it.saveOrderRes.status == 200) {
-                            val data = Gson().fromJson(
-                                it.saveOrderRes.data,
-                                com.akhnaton.foodvisits.data.model.saveOrder.Data::class.java
-                            )
 //                            saveOptionsLocally(orderId, selectedOptionsArray.toString())
 
                             if (isSend == false) {
                                 isSavedBefore = true
+                                findNavController().previousBackStackEntry?.savedStateHandle?.set("hasReturn", true)
                                 DialogUtils.showResultDialog(
                                     context = requireContext(),
                                     message = message,
@@ -862,14 +719,10 @@ class InvoiceFragment2 : Fragment() {
                                     onOk = {
                                     })
                                 totalFromApi = data.order_total
-                                tax = data.order_tax
-                                beforeTax = data.order_total_without_tax
                                 itemsSummaryList = data.items_summary.toMutableList()
                                 Log.d("WHATitemsSummaryList", itemsSummaryList.toString())
                                 setRecycler(itemsSummaryList)
-                                persistOrderState()
                             } else if (isSend == true) {
-                                OrderStateHolder.clear()
                                 //MainActivity.binding.navView2.visibility = View.VISIBLE
                                 DialogUtils.showResultDialog(
                                     context = requireContext(),
@@ -897,6 +750,10 @@ class InvoiceFragment2 : Fragment() {
                                 )
                             }
                         } else {
+                            if (data.items_summary != null) {
+                                itemsSummaryList = data.items_summary.toMutableList()
+                                setRecycler(itemsSummaryList)
+                            }
                             DialogUtils.showResultDialog(
                                 requireContext(),
                                 message,
@@ -983,8 +840,10 @@ class InvoiceFragment2 : Fragment() {
                             val product = allProducts.firstOrNull() { pro ->
                                 pro.INVENTORY_ITEM_ID == data.INVENTORY_ITEM_ID
                             }
-                            product?.TOTAL_QUANTITY = data.QUANTITY.toInt()
-                            binding.etQty.hint = "${product?.TOTAL_QUANTITY}" ?: ""
+                            val qty = data.QUANTITY?.toIntOrNull() ?: 0
+                            product?.TOTAL_QUANTITY = qty
+                            binding.etQty.hint = qty.toString()
+
                             updateTotal(false)
                         } else if (it.data.status == 401) {
                             lifecycleScope.launch {

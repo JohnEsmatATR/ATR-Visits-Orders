@@ -480,4 +480,8 @@
     <string name="return_price">السعر</string>
     <string name="customer_price">سعر الجمهور</string>
     <string name="add">إضافة</string>
+    <string name="edit_return">تعديل المرتجع</string>
+    <string name="add_return2">اضافة مرتجع</string>
+    <string name="edit_order">تعديل طلبيه</string>
+    <string name="add_order2">اضافة طلبيه</string>
 </resources>
