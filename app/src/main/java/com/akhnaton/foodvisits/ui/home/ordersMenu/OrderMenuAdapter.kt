@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.akhnaton.foodvisits.R
 import com.akhnaton.foodvisits.data.model.getList.Data
 import com.akhnaton.foodvisits.shared.NumberUtils
+import com.akhnaton.foodvisits.shared.SharedPreferencesHelper
 
 class OrderMenuAdapter(
     private val list: MutableList<Data>,
@@ -87,7 +88,11 @@ class OrderMenuAdapter(
                 "(${list[position].TOTAL_QUANTITY} " +
                 "${holder.itemView.context.getString(R.string.piece)})"
         holder.tvAmount.text =
-            "${NumberUtils.money(list[position].TOTAL_VALUE.toDoubleOrNull() ?: 0.0)} ${holder.itemView.context.getString(R.string.currency)}"
+            "${NumberUtils.money(list[position].TOTAL_VALUE.toDoubleOrNull() ?: 0.0)} ${
+                holder.itemView.context.getString(
+                    R.string.currency
+                )
+            }"
         holder.tvMoreProducts.text = "+${list[position].ITEMS_COUNT.toInt() - 3}"
         val expanded =
             expandedItems.contains(position)
@@ -139,7 +144,9 @@ class OrderMenuAdapter(
             notifyItemChanged(position)
         }
 
-        if (list[position].ORDER_STATUS == "saved") {
+        if (list[position].ORDER_STATUS == "saved" && SharedPreferencesHelper.getInstance()
+                .isAllowedToMakeOrder()
+        ) {
             holder.btnEdit.visibility = View.VISIBLE
             holder.btnDelete.visibility = View.VISIBLE
 //            holder.btnDetails.visibility = View.GONE

@@ -98,6 +98,10 @@ class GpsVisitFragment : Fragment() {
     lateinit var siteAddress: String
     lateinit var customerPartySiteId: String
     lateinit var saleType: String
+
+    var hours: Long = 0
+    var minutes: Long = 0
+    var seconds: Long = 0
     var customerLatitude: Double? = 0.0
     var customerLongitude: Double? = 0.0
     var validGpsRange: Int? = 0
@@ -134,11 +138,32 @@ class GpsVisitFragment : Fragment() {
     private lateinit var viewModel: Visits2ViewModel
 
     private val timerHandler = Handler(Looper.getMainLooper())
+    private var startTimeMillis = 0L
 
-    private var timerRunnable: Runnable? = null
+    var timerRunnable = object : Runnable {
+        override fun run() {
+            val elapsed =
+                System.currentTimeMillis() - startTimeMillis
+            val hours =
+                elapsed / (1000 * 60 * 60)
+            val minutes =
+                (elapsed / (1000 * 60)) % 60
+            val seconds =
+                (elapsed / 1000) % 60
+            binding.tvTimer.text =
+                String.format(
+                    "%02d:%02d:%02d",
+                    hours,
+                    minutes,
+                    seconds
+                )
+            timerHandler.postDelayed(this, 1000)
+        }
+    }
 
     private var checkInTimeMillis = 0L
-    private var serverTimeOffsetMillis = 0L
+//    private var serverTimeOffsetMillis = 0L
+    private var apiCurrentTimeMillis = 0L
     private var checkZoneFlag = ""
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
@@ -189,22 +214,27 @@ class GpsVisitFragment : Fragment() {
             }
         }
 
+        if (!checkIn.isNullOrBlank() && !currentTime.isNullOrBlank()) {
 
-//        if (
-//            checkIn.isNotBlank() &&
-//            currentTime.isNotBlank() &&
-//            !checkIn.equals("null", ignoreCase = true) &&
-//            !currentTime.equals("null", ignoreCase = true)
-//        ) {
-//            checkInTimeMillis = parseApiDate(checkIn)
-//            val apiCurrentTimeMillis = parseApiDate(currentTime)
-//            if (checkInTimeMillis > 0L && apiCurrentTimeMillis > 0L) {
-//                serverTimeOffsetMillis =
-//                    apiCurrentTimeMillis - System.currentTimeMillis()
-//                binding.tvTimer.visibility = View.VISIBLE
-//                startTimer()
-//            }
-//        }
+            checkInTimeMillis = parseApiDate(checkIn)
+            apiCurrentTimeMillis = parseApiDate(currentTime)
+
+            startTimer()
+        }
+
+        timerRunnable = object : Runnable {
+            override fun run() {
+                binding.tvTimer.text =
+                    String.format(
+                        "%02d:%02d:%02d",
+                        hours,
+                        minutes,
+                        seconds
+                    )
+                timerHandler.postDelayed(this, 1000)
+            }
+        }
+
         isProm = SharedPreferencesHelper.getInstance().getProm()
         isSuperProm = SharedPreferencesHelper.getInstance().getSuperProm()
 
@@ -367,7 +397,7 @@ class GpsVisitFragment : Fragment() {
         }
 
         binding.btnSave.setOnClickListener {
-            if (convertDeveloperModeCheckToInt() == 1) {
+            if (convertDeveloperModeCheckToInt() == 1 && ConstantLinks.isProd()) {
                 DialogUtils.showResultDialog(
                     context = requireContext(),
                     message = "برجاء اغلاق وضع المطور ثم المحاولة مرة اخري",
@@ -424,68 +454,68 @@ class GpsVisitFragment : Fragment() {
         }
     }
 
-    private fun observeInventoryResult() {
-        val navController = findNavController()
-        val backStackEntry = navController.currentBackStackEntry
-        val savedStateHandle = backStackEntry?.savedStateHandle
+//    private fun observeInventoryResult() {
+//        val navController = findNavController()
+//        val backStackEntry = navController.currentBackStackEntry
+//        val savedStateHandle = backStackEntry?.savedStateHandle
+//
+//        if (savedStateHandle == null) {
+//            return
+//        }
+//
+//        savedStateHandle
+//            .getLiveData<String>("checkIn")
+//            .observe(viewLifecycleOwner) { newCheckIn ->
+//                checkIn = newCheckIn.orEmpty()
+//                updateTimerFromLatestServerData()
+//            }
+//
+//        savedStateHandle
+//            .getLiveData<String>("currentTime")
+//            .observe(viewLifecycleOwner) { newCurrentTime ->
+//                currentTime = newCurrentTime.orEmpty()
+//                updateTimerFromLatestServerData()
+//            }
+//    }
 
-        if (savedStateHandle == null) {
-            return
-        }
-
-        savedStateHandle
-            .getLiveData<String>("checkIn")
-            .observe(viewLifecycleOwner) { newCheckIn ->
-                checkIn = newCheckIn.orEmpty()
-                updateTimerFromLatestServerData()
-            }
-
-        savedStateHandle
-            .getLiveData<String>("currentTime")
-            .observe(viewLifecycleOwner) { newCurrentTime ->
-                currentTime = newCurrentTime.orEmpty()
-                updateTimerFromLatestServerData()
-            }
-    }
-
-    private fun updateTimerFromLatestServerData() {
-        if (checkIn.isBlank()) {
-            return
-        }
-
-        if (currentTime.isBlank()) {
-            return
-        }
-
-        if (checkIn.equals("null", ignoreCase = true)) {
-            return
-        }
-
-        if (currentTime.equals("null", ignoreCase = true)) {
-            return
-        }
-        val newCheckInTimeMillis =
-            parseApiDate(checkIn)
-
-        val apiCurrentTimeMillis =
-            parseApiDate(currentTime)
-
-        if (newCheckInTimeMillis <= 0L) {
-            return
-        }
-
-        if (apiCurrentTimeMillis <= 0L) {
-            return
-        }
-        checkInTimeMillis = newCheckInTimeMillis
-
-        serverTimeOffsetMillis =
-            apiCurrentTimeMillis - System.currentTimeMillis()
-
-        binding.tvTimer.visibility = View.VISIBLE
-
-        startTimer()
-    }
+//    private fun updateTimerFromLatestServerData() {
+//        if (checkIn.isBlank()) {
+//            return
+//        }
+//
+//        if (currentTime.isBlank()) {
+//            return
+//        }
+//
+//        if (checkIn.equals("null", ignoreCase = true)) {
+//            return
+//        }
+//
+//        if (currentTime.equals("null", ignoreCase = true)) {
+//            return
+//        }
+//        val newCheckInTimeMillis =
+//            parseApiDate(checkIn)
+//
+//        val apiCurrentTimeMillis =
+//            parseApiDate(currentTime)
+//
+//        if (newCheckInTimeMillis <= 0L) {
+//            return
+//        }
+//
+//        if (apiCurrentTimeMillis <= 0L) {
+//            return
+//        }
+//        checkInTimeMillis = newCheckInTimeMillis
+//
+//        serverTimeOffsetMillis =
+//            apiCurrentTimeMillis - System.currentTimeMillis()
+//
+//        binding.tvTimer.visibility = View.VISIBLE
+//
+//        startTimer()
+//    }
 
     private fun checkZoneFlag() {
         val currentDistanceMeters = getCurrentDistanceMeters()
@@ -1031,55 +1061,47 @@ class GpsVisitFragment : Fragment() {
     }
 
     private fun startTimer() {
-        stopTimer()
-        if (checkInTimeMillis <= 0L) {
-            return
-        }
+
+        // Initial difference calculated from the API
+        var elapsed = apiCurrentTimeMillis - checkInTimeMillis
+
         timerRunnable = object : Runnable {
+
             override fun run() {
-                if (!isAdded || view == null) {
-                    return
-                }
-                val currentTimeMillis =
-                    System.currentTimeMillis() + serverTimeOffsetMillis
-                val elapsedMillis =
-                    currentTimeMillis - checkInTimeMillis
-                updateTimerText(elapsedMillis)
-                timerRunnable?.let { runnable ->
-                    timerHandler.postDelayed(runnable, 1000L)
-                }
+
+                val hours = elapsed / (1000 * 60 * 60)
+                val minutes = (elapsed / (1000 * 60)) % 60
+                val seconds = (elapsed / 1000) % 60
+
+                binding.tvTimer.text = String.format(
+                    Locale.getDefault(),
+                    "%02d:%02d:%02d",
+                    hours,
+                    minutes,
+                    seconds
+                )
+
+                // Add exactly 1 second for the next update
+                elapsed += 1000
+
+                timerHandler.postDelayed(this, 1000)
             }
         }
-        timerRunnable?.let { runnable ->
-            timerHandler.post(runnable)
-        }
+
+        timerHandler.post(timerRunnable)
     }
 
-    private fun updateTimerText(elapsedMillis: Long) {
-        val safeElapsedMillis = elapsedMillis.coerceAtLeast(0L)
-        val totalSeconds = safeElapsedMillis / 1000L
-        val hours = totalSeconds / 3600L
-        val minutes = (totalSeconds / 60L) % 60L
-        val seconds = totalSeconds % 60L
-        binding.tvTimer.text = String.format(
-            Locale.getDefault(),
-            "%02d:%02d:%02d",
-            hours,
-            minutes,
-            seconds
-        )
-    }
-
-    private fun stopTimer() {
-        timerRunnable?.let { runnable ->
-            timerHandler.removeCallbacks(runnable)
-        }
-        timerRunnable = null
-    }
+//    private fun stopTimer() {
+//        timerRunnable?.let { runnable ->
+//            timerHandler.removeCallbacks(runnable)
+//        }
+////        timerRunnable = null
+//    }
 
     fun endTimer(): Long {
-        dateVisit = System.currentTimeMillis() / 1000
-        stopTimer()
+        dateVisit =
+            System.currentTimeMillis() / 1000
+        timerHandler.removeCallbacks(timerRunnable)
         return dateVisit
     }
 
@@ -1138,35 +1160,35 @@ class GpsVisitFragment : Fragment() {
     )
     override fun onResume() {
         super.onResume()
-        binding.tvTimer.visibility = View.GONE
-//        checkIn(insert = 1)
-
-        val savedStateHandle = findNavController()
-            .currentBackStackEntry
-            ?.savedStateHandle
-
-        checkIn = savedStateHandle?.get<String>("checkIn")
-            ?: checkIn
-
-        currentTime = savedStateHandle?.get<String>("currentTime")
-            ?: currentTime
-
-        if (
-            checkIn.isNotBlank() &&
-            currentTime.isNotBlank() &&
-            !checkIn.equals("null", ignoreCase = true) &&
-            !currentTime.equals("null", ignoreCase = true)
-        ) {
-            checkInTimeMillis = parseApiDate(checkIn)
-            val apiCurrentTimeMillis = parseApiDate(currentTime)
-            if (checkInTimeMillis > 0L && apiCurrentTimeMillis > 0L) {
-                serverTimeOffsetMillis =
-                    apiCurrentTimeMillis - System.currentTimeMillis()
-                binding.tvTimer.visibility = View.VISIBLE
-                startTimer()
-            }
-        }
-
+//        binding.tvTimer.visibility = View.GONE
+////        checkIn(insert = 1)
+//
+//        val savedStateHandle = findNavController()
+//            .currentBackStackEntry
+//            ?.savedStateHandle
+//
+//        checkIn = savedStateHandle?.get<String>("checkIn")
+//            ?: checkIn
+//
+//        currentTime = savedStateHandle?.get<String>("currentTime")
+//            ?: currentTime
+//
+//        if (
+//            checkIn.isNotBlank() &&
+//            currentTime.isNotBlank() &&
+//            !checkIn.equals("null", ignoreCase = true) &&
+//            !currentTime.equals("null", ignoreCase = true)
+//        ) {
+//            checkInTimeMillis = parseApiDate(checkIn)
+//            val apiCurrentTimeMillis = parseApiDate(currentTime)
+//            if (checkInTimeMillis > 0L && apiCurrentTimeMillis > 0L) {
+//                serverTimeOffsetMillis =
+//                    apiCurrentTimeMillis - System.currentTimeMillis()
+//                binding.tvTimer.visibility = View.VISIBLE
+//                startTimer()
+//            }
+//        }
+//
         RequestPermission().enableLocation(requireActivity())
         requestPermission.permissionCheck(requireActivity())
         viewModel.getCurrentLocation(
@@ -1218,21 +1240,17 @@ class GpsVisitFragment : Fragment() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        if (checkInTimeMillis > 0L) {
-            startTimer()
-        }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        stopTimer()
-    }
+//    override fun onStart() {
+//        super.onStart()
+//        if (checkInTimeMillis > 0L) {
+//            startTimer()
+//        }
+//    }
 
     override fun onDestroyView() {
-        stopTimer()
         super.onDestroyView()
+
+        timerHandler.removeCallbacks(timerRunnable)
     }
 
     override fun onCreateView(

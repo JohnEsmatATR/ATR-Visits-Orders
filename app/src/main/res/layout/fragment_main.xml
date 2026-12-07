@@ -152,7 +152,6 @@
                 android:id="@+id/recyclerChartData"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
                 android:layout_marginBottom="@dimen/_60sdp"
                 android:clipToPadding="false"
                 android:nestedScrollingEnabled="false"

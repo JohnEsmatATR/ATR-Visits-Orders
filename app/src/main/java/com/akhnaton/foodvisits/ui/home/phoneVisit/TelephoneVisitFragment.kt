@@ -179,13 +179,6 @@ class TelephoneVisitFragment : Fragment() {
             startTimer()
         }
 
-//        hours =
-//            arguments?.getLong("hours")!!
-//        minutes =
-//            arguments?.getLong("minutes")!!
-//        seconds =
-//            arguments?.getLong("seconds")!!
-
         timerRunnable = object : Runnable {
             override fun run() {
                 binding.tvTimer.text =
@@ -444,7 +437,7 @@ class TelephoneVisitFragment : Fragment() {
                             var message = "${data.message}"
 
                             if (data.is_suspended || data.has_open_order ||
-                                SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()) {
+                                !SharedPreferencesHelper.getInstance().isAllowedToMakeOrder()) {
                                 Log.d("WHATtele", "1")
                                 DialogUtils.showResultDialog(
                                     context = requireContext(),

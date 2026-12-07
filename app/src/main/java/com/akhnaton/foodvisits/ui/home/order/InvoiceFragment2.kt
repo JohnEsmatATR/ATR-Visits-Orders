@@ -183,7 +183,6 @@ class InvoiceFragment2 : Fragment() {
                 }
             }
 
-
         backPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 DialogUtils.showResultDialog(
