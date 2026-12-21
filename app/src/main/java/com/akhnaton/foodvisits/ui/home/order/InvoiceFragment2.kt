@@ -104,76 +104,117 @@ class InvoiceFragment2 : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        init()
+
+    }
+
+    private fun init() {
+
+        handleTopBottomKeyboard()
+        handleBundles()
+
+        if (!isEdit!!) handleNewOrderBundles() else handleEditOrderBundles()
+
+        getStartOrderData()
+
+        if (::orderId.isInitialized) binding.tvInvoice.text =
+            "${getString(R.string.invoice)}: \u200E${orderId}\u200E"
+
+        initLoading()
+
+        handleAllowReturn()
+        updateReturnButtonText()
+        handleHasReturn()
+        handleDeviceBackBtn()
+        initProductAdapter()
+        updateEmptyView()
+        if (selectedProducts.isNotEmpty()) refreshUi()
+        onClick()
+        fetchData()
+    }
+
+    private fun handleBundles() {
         fromFragment = arguments?.getString("fragment").orEmpty()
+        isEdit = arguments?.getBoolean("isEdit", false)
+        visitId = arguments?.getString("visitId").orEmpty()
+    }
+
+    private fun handleTopBottomKeyboard() {
         requireActivity().window.setSoftInputMode(
             WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         )
 
         setupKeyboardInsets()
+    }
 
-        isEdit = arguments?.getBoolean("isEdit", false)
-        visitId = arguments?.getString("visitId").orEmpty()
+    private fun handleNewOrderBundles() {
+        customerName = arguments?.getString("customerName").toString()
+        customerCode = arguments?.getString("customerCode").toString()
+        siteAddress = arguments?.getString("siteAddress").toString()
+        customerPartySiteId = arguments?.getString("customerPartySiteId").toString()
+        saleType = arguments?.getString("saleType").toString()
 
-        if (!isEdit!!) {
-            customerName = arguments?.getString("customerName").toString()
-            customerCode = arguments?.getString("customerCode").toString()
-            siteAddress = arguments?.getString("siteAddress").toString()
-            customerPartySiteId = arguments?.getString("customerPartySiteId").toString()
-            saleType = arguments?.getString("saleType").toString()
+        selectedOptionsJson = arguments?.getString("selectedOptions") ?: "[]"
 
-            selectedOptionsJson = arguments?.getString("selectedOptions") ?: "[]"
-
-            getStartOrderData()
-
-            selectedOptionsJson = arguments?.getString("selectedOptions") ?: "[]"
-
-            val listsJson = arguments?.getString("selectLists")
-            if (!listsJson.isNullOrBlank()) {
-                val type = object : TypeToken<List<SelectLists>>() {}.type
-                val lists: List<SelectLists> = Gson().fromJson(listsJson, type)
-                lists.forEach { list ->
-                    val id = list.selectedId
-                    if (!id.isNullOrBlank()) orderSelects[list.select] = id
-                }
+        val listsJson = arguments?.getString("selectLists")
+        if (!listsJson.isNullOrBlank()) {
+            val type = object : TypeToken<List<SelectLists>>() {}.type
+            val lists: List<SelectLists> = Gson().fromJson(listsJson, type)
+            lists.forEach { list ->
+                val id = list.selectedId
+                if (!id.isNullOrBlank()) orderSelects[list.select] = id
             }
-
-            Log.d("WHATinvoice", paymentId.toString())
-            Log.d("WHATinvoice", warehouseId.toString())
-            Log.d("WHATinvoice", saleTypeId.toString())
-
-        } else {
-            OrigSysDocumentRef = arguments?.getString("OrigSysDocumentRef").toString()
-            orderId = arguments?.getString("OrigSysDocumentRef").toString()
-            orderJson = arguments?.getString("orderJson").toString()
-            orderData = Gson().fromJson(
-                orderJson, com.akhnaton.foodvisits.data.model.getList.Data::class.java
-            )
-            hasReturn = orderData.HAS_RETURN
-            paymentId = orderData.PAYMENT_TERM_ID
-
-            customerCode = orderData.CUSTOMER_CODE
-            customerPartySiteId = orderData.PARTY_SITE_ID
-            saleType = orderData.ORDER_TYPE
-            pendingInitialLoads = 2
-
-            getStartOrderData()
-            Log.d("WHAT", orderJson.toString())
-            Log.d("WHAT", orderData.toString())
-        }
-        if (::orderId.isInitialized) {
-            binding.tvInvoice.text = "${getString(R.string.invoice)}: \u200E${orderId}\u200E"
         }
 
+        Log.d("WHATinvoice", paymentId.toString())
+        Log.d("WHATinvoice", warehouseId.toString())
+        Log.d("WHATinvoice", saleTypeId.toString())
+    }
+
+    private fun handleEditOrderBundles() {
+        OrigSysDocumentRef = arguments?.getString("OrigSysDocumentRef").toString()
+        orderId = arguments?.getString("OrigSysDocumentRef").toString()
+        orderJson = arguments?.getString("orderJson").toString()
+        orderData = Gson().fromJson(
+            orderJson, com.akhnaton.foodvisits.data.model.getList.Data::class.java
+        )
+        hasReturn = orderData.HAS_RETURN
+        paymentId = orderData.PAYMENT_TERM_ID
+
+        customerCode = orderData.CUSTOMER_CODE
+        customerPartySiteId = orderData.PARTY_SITE_ID
+        saleType = orderData.ORDER_TYPE
+        pendingInitialLoads = 2
+
+        Log.d("WHAT", orderJson.toString())
+        Log.d("WHAT", orderData.toString())
+    }
+
+    private fun initLoading() {
         dialog = ProgressDialogHelper().showAlertProgress(requireContext(), "Loading..")
         dialog.hide()
+    }
+
+    private fun handleAllowReturn() {
         if (SharedPreferencesHelper.getInstance().isAllowedToMakeReturn())
             binding.btnAddReturn.visibility = View.VISIBLE
         else
             binding.btnAddReturn.visibility = View.GONE
+    }
 
-        //hasReturn
-        updateReturnButtonText()
+    private fun finishInitialLoad() {
+        if (pendingInitialLoads > 0) pendingInitialLoads--
+        if (pendingInitialLoads == 0) dialog.dismiss()
+    }
 
+    private fun updateReturnButtonText() {
+        binding.btnAddReturn.text = getString(
+            if (hasReturn) R.string.edit_return else R.string.add_return2
+        )
+    }
+
+    private fun handleHasReturn() {
         findNavController().currentBackStackEntry?.savedStateHandle
             ?.getLiveData<Boolean>("hasReturn")
             ?.observe(viewLifecycleOwner) { saved ->
@@ -182,7 +223,9 @@ class InvoiceFragment2 : Fragment() {
                     updateReturnButtonText()
                 }
             }
+    }
 
+    private fun handleDeviceBackBtn() {
         backPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 DialogUtils.showResultDialog(
@@ -199,7 +242,37 @@ class InvoiceFragment2 : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner, backPressedCallback
         )
+    }
 
+    private fun goBackToVisits() {
+        if (isEdit == true) {
+            navigateTo(true)
+        }
+        val nav = findNavController()
+        when (fromFragment) {
+            "Telephone" -> if (!nav.popBackStack(R.id.visitPhoneFragment, false))
+                navigateTo(false, R.id.visitPhoneFragment)
+
+            else -> if (!nav.popBackStack(R.id.visitsFragment, false))
+                navigateTo(false, R.id.visitsFragment)
+        }
+    }
+
+    private fun navigateTo(isBack: Boolean, fragment: Int? = null, bundle: Bundle? = null) {
+        if (isBack) {
+            findNavController().popBackStack()
+            return
+        }
+
+        if (fragment == null) return
+
+        if (bundle != null)
+            findNavController().navigate(fragment, bundle)
+        else
+            findNavController().navigate(fragment)
+    }
+
+    private fun initProductAdapter() {
         orderAdapter = ProductAdapter(
             selectedProducts,
             object : ProductAdapter.OnItemActionListener {
@@ -232,9 +305,19 @@ class InvoiceFragment2 : Fragment() {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = orderAdapter
         }
-        updateEmptyView()
-        if (selectedProducts.isNotEmpty()) refreshUi()
+    }
 
+    private fun updateEmptyView() {
+        if (selectedProducts.isEmpty()) {
+            binding.llZeroState.visibility = View.VISIBLE
+            binding.rvProducts.visibility = View.GONE
+        } else {
+            binding.llZeroState.visibility = View.GONE
+            binding.rvProducts.visibility = View.VISIBLE
+        }
+    }
+
+    private fun onClick() {
         binding.btnAddReturn.setOnClickListener {
             Log.d("WHATisSavedBefore", isSavedBefore.toString())
             if (isSavedBefore == false && !isEdit!!) {
@@ -259,10 +342,13 @@ class InvoiceFragment2 : Fragment() {
                 putString("orderId", orderId)
                 putString("storeId", storeId)
                 putString("customerCode", customerCode)
-                putString("returnId", if (isEdit == true && hasReturn) orderData.RETURN_ID.orEmpty() else "")
+                putString(
+                    "returnId",
+                    if (isEdit == true && hasReturn) orderData.RETURN_ID.orEmpty() else ""
+                )
                 putBoolean("isEditReturn", isEdit == true && hasReturn)
             }
-            findNavController().navigate(R.id.toReturns, bundle)
+            navigateTo(false, R.id.toReturns, bundle)
         }
 
         binding.cardBottom.setOnClickListener {
@@ -403,28 +489,6 @@ class InvoiceFragment2 : Fragment() {
             binding.etQty.text?.clear()
             binding.layoutAdd.visibility = View.GONE
             selectedProduct = null
-        }
-
-
-        fetchData()
-    }
-
-    private fun finishInitialLoad() {
-        if (pendingInitialLoads > 0) pendingInitialLoads--
-        if (pendingInitialLoads == 0) dialog.dismiss()
-    }
-    private fun updateReturnButtonText() {
-        binding.btnAddReturn.text = getString(
-            if (hasReturn) R.string.edit_return else R.string.add_return2
-        )
-    }
-    private fun updateEmptyView() {
-        if (selectedProducts.isEmpty()) {
-            binding.llZeroState.visibility = View.VISIBLE
-            binding.rvProducts.visibility = View.GONE
-        } else {
-            binding.llZeroState.visibility = View.GONE
-            binding.rvProducts.visibility = View.VISIBLE
         }
     }
 
@@ -661,7 +725,7 @@ class InvoiceFragment2 : Fragment() {
                             val data = Gson().fromJson(
                                 it.data.data, Data::class.java
                             )
-                            if (isEdit!! ) getItems()
+                            if (isEdit!!) getItems()
                             if (!isEdit!!) orderId = data.invoice_number
                             priceListId = data.price_list_id
                             storeId = data.store_id
@@ -709,7 +773,10 @@ class InvoiceFragment2 : Fragment() {
 
                             if (isSend == false) {
                                 isSavedBefore = true
-                                findNavController().previousBackStackEntry?.savedStateHandle?.set("hasReturn", true)
+                                findNavController().previousBackStackEntry?.savedStateHandle?.set(
+                                    "hasReturn",
+                                    true
+                                )
                                 DialogUtils.showResultDialog(
                                     context = requireContext(),
                                     message = message,
@@ -937,38 +1004,6 @@ class InvoiceFragment2 : Fragment() {
             )
             insets
         }
-    }
-
-    private fun goBackToVisits() {
-        if (isEdit == true) {
-            findNavController().popBackStack()
-            return
-        }
-        val nav = findNavController()
-        if (fromFragment == "Telephone") {
-            if (!nav.popBackStack(R.id.visitPhoneFragment, false)) {
-                nav.navigate(R.id.visitPhoneFragment)
-            }
-        } else {
-            if (!nav.popBackStack(R.id.visitsFragment, false)) {
-                nav.navigate(R.id.visitsFragment)
-            }
-        }
-    }
-
-    private fun saveOptionsLocally(orderRef: String, optionsJson: String) {
-        requireContext()
-            .getSharedPreferences("order_options", android.content.Context.MODE_PRIVATE)
-            .edit()
-            .putString(orderRef, optionsJson)
-            .apply()
-    }
-
-    private fun loadOptionsLocally(orderRef: String): JSONArray? {
-        val json = requireContext()
-            .getSharedPreferences("order_options", android.content.Context.MODE_PRIVATE)
-            .getString(orderRef, null) ?: return null
-        return JSONArray(json)
     }
 
     override fun onCreateView(
