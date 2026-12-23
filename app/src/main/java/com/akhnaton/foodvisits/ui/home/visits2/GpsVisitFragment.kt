@@ -192,6 +192,9 @@ class GpsVisitFragment : Fragment() {
         Log.d("WHATback", checkIn)
         Log.d("WHATback", currentTime)
 
+        observeReturnedData()
+        updateTimerFromServerData()
+
 //        observeInventoryResult()
 //        updateTimerFromLatestServerData()
 
@@ -214,24 +217,28 @@ class GpsVisitFragment : Fragment() {
             }
         }
 
+        Log.d("WHATtime", checkIn)
+        Log.d("WHATtime", currentTime)
+
         if (!checkIn.isNullOrBlank() && !currentTime.isNullOrBlank()) {
+            Log.d("WHATtime", "HI")
 
             checkInTimeMillis = parseApiDate(checkIn)
             apiCurrentTimeMillis = parseApiDate(currentTime)
 
             startTimer()
-        }
-
-        timerRunnable = object : Runnable {
-            override fun run() {
-                binding.tvTimer.text =
-                    String.format(
-                        "%02d:%02d:%02d",
-                        hours,
-                        minutes,
-                        seconds
-                    )
-                timerHandler.postDelayed(this, 1000)
+        } else {
+            timerRunnable = object : Runnable {
+                override fun run() {
+                    binding.tvTimer.text =
+                        String.format(
+                            "%02d:%02d:%02d",
+                            hours,
+                            minutes,
+                            seconds
+                        )
+                    timerHandler.postDelayed(this, 1000)
+                }
             }
         }
 
@@ -421,6 +428,89 @@ class GpsVisitFragment : Fragment() {
             }
         }
         fetchData()
+    }
+
+    private fun observeReturnedData() {
+
+        val navController = findNavController()
+
+        val savedStateHandle =
+            navController.currentBackStackEntry?.savedStateHandle
+                ?: return
+
+        savedStateHandle
+            .getLiveData<Bundle>("checkInResult")
+            .observe(viewLifecycleOwner) { result ->
+
+                if (result == null) return@observe
+
+                val newCheckIn =
+                    result.getString("checkIn").orEmpty()
+
+                val newCurrentTime =
+                    result.getString("currentTime").orEmpty()
+
+                Log.d("CHECK_IN_RESULT", "New checkIn = $newCheckIn")
+                Log.d("CHECK_IN_RESULT", "New currentTime = $newCurrentTime")
+
+                if (
+                    newCheckIn.isNotBlank() &&
+                    newCurrentTime.isNotBlank()
+                ) {
+
+                    checkIn = newCheckIn
+                    currentTime = newCurrentTime
+
+                    // Update the timer using the NEW API values.
+                    updateTimerFromServerData()
+
+                } else {
+
+                    Log.e(
+                        "CHECK_IN_RESULT",
+                        "Received empty check-in data"
+                    )
+                }
+
+                // Consume the result so it isn't processed again.
+                savedStateHandle.remove<Bundle>("checkInResult")
+            }
+    }
+
+    private fun updateTimerFromServerData() {
+
+        if (
+            checkIn.isBlank() ||
+            currentTime.isBlank() ||
+            checkIn.equals("null", ignoreCase = true) ||
+            currentTime.equals("null", ignoreCase = true)
+        ) {
+            Log.e("VISIT_TIMER", "Check-in data is empty")
+            return
+        }
+
+        val newCheckInMillis = parseApiDate(checkIn)
+        val newCurrentTimeMillis = parseApiDate(currentTime)
+
+        if (newCheckInMillis <= 0L || newCurrentTimeMillis <= 0L) {
+
+            Log.e(
+                "VISIT_TIMER",
+                "Invalid date. checkIn=$checkIn, currentTime=$currentTime"
+            )
+
+            return
+        }
+
+        // Save the latest server values.
+        checkInTimeMillis = newCheckInMillis
+        apiCurrentTimeMillis = newCurrentTimeMillis
+
+        Log.d("VISIT_TIMER", "checkInMillis=$checkInTimeMillis")
+        Log.d("VISIT_TIMER", "currentTimeMillis=$apiCurrentTimeMillis")
+
+        // Restart timer with the latest API values.
+        startTimer()
     }
 
     private fun checkIn(insert: Int) {
@@ -1062,12 +1152,23 @@ class GpsVisitFragment : Fragment() {
 
     private fun startTimer() {
 
-        // Initial difference calculated from the API
-        var elapsed = apiCurrentTimeMillis - checkInTimeMillis
+        // Stop any previous timer.
+        timerHandler.removeCallbacks(timerRunnable)
+
+        // Calculate elapsed time using server timestamps.
+        val initialElapsed =
+            (apiCurrentTimeMillis - checkInTimeMillis).coerceAtLeast(0L)
+
+        // Use monotonic device time to avoid wall-clock changes.
+        val startElapsedRealtime = android.os.SystemClock.elapsedRealtime()
 
         timerRunnable = object : Runnable {
 
             override fun run() {
+
+                val elapsed =
+                    initialElapsed +
+                            (android.os.SystemClock.elapsedRealtime() - startElapsedRealtime)
 
                 val hours = elapsed / (1000 * 60 * 60)
                 val minutes = (elapsed / (1000 * 60)) % 60
@@ -1080,9 +1181,6 @@ class GpsVisitFragment : Fragment() {
                     minutes,
                     seconds
                 )
-
-                // Add exactly 1 second for the next update
-                elapsed += 1000
 
                 timerHandler.postDelayed(this, 1000)
             }

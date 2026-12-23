@@ -460,7 +460,7 @@
                                 android:clickable="true"
                                 android:drawablePadding="@dimen/_12sdp"
                                 android:focusable="false"
-                                android:hint="@string/visibility"
+                                android:hint="@string/visibility_gps"
                                 android:inputType="none"
                                 android:paddingEnd="@dimen/_12sdp"
                                 android:textAlignment="viewStart"

@@ -400,8 +400,11 @@ class CompetitorFragment : Fragment() {
                                     "تم حفظ المنافس بنجاح",
                                     Toast.LENGTH_SHORT
                                 ).show()
+
                                 viewModel.resetStatus()
-                                findNavController().popBackStack()
+
+                                // Refresh visit time before returning.
+                                checkIn()
                             }
                         }
 
@@ -439,22 +442,51 @@ class CompetitorFragment : Fragment() {
                         is PromoterStatus.CheckIn -> {
                             binding.progressLoading.visibility = View.GONE
                             if (status.data.status == 200) {
-                                val data =
-                                    Gson().fromJson(
-                                        status.data.data,
-                                        com.akhnaton.foodvisits.data.model.checkInGPS.Data::class.java
-                                    )
+                                val data = Gson().fromJson(
+                                    status.data.data,
+                                    com.akhnaton.foodvisits.data.model.checkInGPS.Data::class.java
+                                )
+
+                                Log.d("CHECK_IN_API", "Raw response: ${status.data.data}")
+
+                                Log.d("CHECK_IN_API", "checkIn: ${data.check_in}")
+                                Log.d("CHECK_IN_API", "currentTime: ${data.current_time}")
+
+                                if (
+                                    data.check_in.isNullOrBlank() ||
+                                    data.current_time.isNullOrBlank()
+                                ) {
+
+                                    Log.e("CHECK_IN_API", "API returned empty date values")
+
+                                    return@collect
+                                }
 
                                 val navController = findNavController()
 
-                                val previousBackStackEntry = navController.previousBackStackEntry
-                                    ?: return@collect
+                                val previousBackStackEntry =
+                                    navController.previousBackStackEntry
+                                        ?: return@collect
 
-                                val savedStateHandle = previousBackStackEntry.savedStateHandle
+                                // Send both values together.
+                                val result = Bundle().apply {
 
-                                savedStateHandle.set("checkIn", data.check_in)
-                                savedStateHandle.set("currentTime", data.current_time)
+                                    putString("checkIn", data.check_in)
 
+                                    putString("currentTime", data.current_time)
+                                }
+
+                                previousBackStackEntry.savedStateHandle.set(
+                                    "checkInResult",
+                                    result
+                                )
+
+                                Log.d(
+                                    "CHECK_IN_API",
+                                    "Returning result: ${result.getString("checkIn")} | ${result.getString("currentTime")}"
+                                )
+
+                                // Return to GpsVisitFragment.
                                 navController.popBackStack()
 
                             } else if (status.data.status == 401) {

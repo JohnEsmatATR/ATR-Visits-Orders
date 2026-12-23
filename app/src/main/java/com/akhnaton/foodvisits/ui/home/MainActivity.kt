@@ -160,7 +160,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, GooeyMenu.GooeyM
         isProm = SharedPreferencesHelper.getInstance().getProm()
 
         val phoneItem = binding.navView2.menu.findItem(R.id.visitPhoneFragment)
-        if (isProm || isSuperProm) phoneItem.isVisible = false
+        val ordersMenuItem = binding.navView2.menu.findItem(R.id.ordersMenuFragment)
+        if (isProm || isSuperProm) {
+            phoneItem.isVisible = false
+            ordersMenuItem.isVisible = false
+        }
 
         fetchData()
         getProfileImage(binding)

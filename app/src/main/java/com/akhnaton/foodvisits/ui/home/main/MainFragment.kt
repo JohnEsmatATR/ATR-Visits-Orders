@@ -181,6 +181,11 @@ class MainFragment : Fragment() {
                     }
 
                     is ChartInfoStatus.Error -> {
+                        binding.chartCard.visibility = View.VISIBLE
+                        binding.piechart.visibility = View.GONE
+                        binding.layoutZeroState.visibility = View.VISIBLE
+                        binding.tvOrderTypeTitle.visibility = View.GONE
+                        binding.recyclerChartData.visibility = View.GONE
                         showChartLoading(false)
                         Log.d(TAG, "fetchData Error: ${it.message}")
                     }
