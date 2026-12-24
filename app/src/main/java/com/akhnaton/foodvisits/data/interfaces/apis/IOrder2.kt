@@ -15,6 +15,7 @@ import com.akhnaton.foodvisits.data.model.order.SaveOrderResponse
 import com.akhnaton.foodvisits.data.model.order.SavedOrderResponse
 import com.akhnaton.foodvisits.data.model.saveOrder.SaveOrderReq
 import com.akhnaton.foodvisits.data.model.saveOrder.SaveOrderRes
+import com.akhnaton.foodvisits.data.model.scanItems.ScanItemsRes
 import com.akhnaton.foodvisits.shared.ConstantLinks.APP_SETTING
 import com.akhnaton.foodvisits.shared.ConstantLinks.EDIT_ORDER
 import com.akhnaton.foodvisits.shared.ConstantLinks.GENERATE_ORDER_NUMBER
@@ -27,14 +28,19 @@ import com.akhnaton.foodvisits.shared.ConstantLinks.GET_START_ORDER_DATA_ENDPOIN
 import com.akhnaton.foodvisits.shared.ConstantLinks.SAVED_ORDER
 import com.akhnaton.foodvisits.shared.ConstantLinks.SAVED_ORDER_ENDPOINT
 import com.akhnaton.foodvisits.shared.ConstantLinks.SAVE_ORDER_PENDING
+import com.akhnaton.foodvisits.shared.ConstantLinks.SCAN_ITEMS_ENDPOINT
 import com.akhnaton.foodvisits.shared.ConstantLinks.SEND_ORDER
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -68,5 +74,14 @@ interface IOrder2 {
         @Query("price_list") priceList: String,
         @Query("store_id") storeId: String,
     ): GetItemDetailsRes
+
+    @Multipart
+    @POST(SCAN_ITEMS_ENDPOINT)
+    suspend fun scanItems(
+        @Part image: MultipartBody.Part,
+        @Part("party_site_id") partySiteId: RequestBody,
+        @Part("order_type") orderType: RequestBody,
+        @Part("customer_code") customerCode: RequestBody,
+    ): ScanItemsRes
 
 }

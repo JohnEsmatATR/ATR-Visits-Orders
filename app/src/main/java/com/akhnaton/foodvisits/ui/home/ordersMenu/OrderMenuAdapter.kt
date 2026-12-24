@@ -147,12 +147,12 @@ class OrderMenuAdapter(
         if (list[position].ORDER_STATUS == "saved" && SharedPreferencesHelper.getInstance()
                 .isAllowedToMakeOrder()
         ) {
-            holder.btnEdit.visibility = View.VISIBLE
-            holder.btnDelete.visibility = View.VISIBLE
-//            holder.btnDetails.visibility = View.GONE
-        } else {
             holder.btnEdit.visibility = View.GONE
             holder.btnDelete.visibility = View.GONE
+//            holder.btnDetails.visibility = View.GONE
+        } else {
+            holder.btnEdit.visibility = View.VISIBLE
+            holder.btnDelete.visibility = View.VISIBLE
         }
 
         holder.layoutMoreDetails.visibility =

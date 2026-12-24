@@ -9,6 +9,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -26,6 +33,7 @@ import com.akhnaton.foodvisits.data.model.getStartOrderData.SelectedOption
 import com.akhnaton.foodvisits.data.model.saveOrder.ItemsSummary
 import com.akhnaton.foodvisits.data.model.saveOrder.SaveOrderItemReq
 import com.akhnaton.foodvisits.data.model.saveOrder.SaveOrderReq
+import com.akhnaton.foodvisits.data.model.scanItems.ScanData
 import com.akhnaton.foodvisits.data.statusValue.order2.Order2Intent
 import com.akhnaton.foodvisits.data.statusValue.order2.Order2Status
 import com.akhnaton.foodvisits.databinding.FragmentInvoice2Binding
@@ -101,6 +109,45 @@ class InvoiceFragment2 : Fragment() {
 
     private var orderSelects = mutableMapOf<String, String>()
     private var canNavigateToReturn = false
+    private var scanRetried = false
+
+    private val scanFile by lazy { File(requireContext().cacheDir, "scan.jpg") }
+
+    private val takePhoto =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            if (success) {
+                ScanAiBottomSheet.newInstance(scanFile.absolutePath)
+                    .show(parentFragmentManager, "scanAi")
+                scanRetried = false
+                scanItems()
+            }
+        }
+
+    // TEST ONLY - start
+    private val pickTestImage =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri ?: return@registerForActivityResult
+            requireContext().contentResolver.openInputStream(uri)?.use { input ->
+                scanFile.outputStream().use { input.copyTo(it) }
+            }
+            ScanAiBottomSheet.newInstance(scanFile.absolutePath)
+                .show(parentFragmentManager, "scanAi")
+            scanRetried = false
+            scanItems()
+        }
+// TEST ONLY - end
+
+    private val cameraPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                openCamera()
+            } else {
+                DialogUtils.showResultDialog(
+                    requireContext(), "يجب السماح باستخدام الكاميرا", false,
+                    showOkButton = true,
+                )
+            }
+        }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -247,6 +294,7 @@ class InvoiceFragment2 : Fragment() {
     private fun goBackToVisits() {
         if (isEdit == true) {
             navigateTo(true)
+            return
         }
         val nav = findNavController()
         when (fromFragment) {
@@ -412,6 +460,7 @@ class InvoiceFragment2 : Fragment() {
                             storeId
                         )
                         binding.layoutAdd.visibility = View.VISIBLE
+                        binding.layoutScan.visibility = View.GONE
                     }
                 }
             ).show(parentFragmentManager, "products")
@@ -431,6 +480,7 @@ class InvoiceFragment2 : Fragment() {
                             storeId
                         )
                         binding.layoutAdd.visibility = View.VISIBLE
+                        binding.layoutScan.visibility = View.GONE
                     }
                 }
             ).show(parentFragmentManager, "products")
@@ -488,10 +538,40 @@ class InvoiceFragment2 : Fragment() {
             binding.etSearch.text = ""
             binding.etQty.text?.clear()
             binding.layoutAdd.visibility = View.GONE
+            binding.layoutScan.visibility = View.VISIBLE
             selectedProduct = null
         }
+        binding.btnScanAi.setOnClickListener { startScan() }
+        binding.cardScanAi.setOnClickListener { startScan() }
+
+        // TEST ONLY
+        binding.btnPickTest.setOnClickListener { pickTestImage.launch("image/*") }
     }
 
+    private fun startScan() {
+        val granted = ContextCompat.checkSelfPermission(
+            requireContext(), Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (granted) openCamera() else cameraPermission.launch(Manifest.permission.CAMERA)
+    }
+
+    private fun openCamera() {
+        val uri: Uri = FileProvider.getUriForFile(
+            requireContext(),
+            "${requireContext().packageName}.provider",
+            scanFile
+        )
+        takePhoto.launch(uri)
+    }
+
+    private fun scanItems() {
+        lifecycleScope.launch {
+            viewModel.orderIntent.send(
+                Order2Intent.ScanItems(scanFile, customerPartySiteId, saleType, customerCode)
+            )
+        }
+    }
     private fun updateTotal(isFromApi: Boolean) {
         total = if (isFromApi) {
             totalFromApi
@@ -764,6 +844,18 @@ class InvoiceFragment2 : Fragment() {
                             ) { msg ->
                                 "- $msg"
                             } else it.saveOrderRes.message.firstOrNull().orEmpty()
+
+                        if (it.saveOrderRes.status == 401) {
+                            lifecycleScope.launch {
+                                viewModel.orderIntent.send(
+                                    Order2Intent.RefreshToken(
+                                        SharedPreferencesHelper.getInstance().getEmployeeId(),
+                                        SharedPreferencesHelper.getInstance().getUserToken()
+                                    )
+                                )
+                            }
+                            return@collect
+                        }
                         val data = Gson().fromJson(
                             it.saveOrderRes.data,
                             com.akhnaton.foodvisits.data.model.saveOrder.Data::class.java
@@ -806,15 +898,6 @@ class InvoiceFragment2 : Fragment() {
                                     })
                             }
 
-                        } else if (it.saveOrderRes.status == 401) {
-                            lifecycleScope.launch {
-                                viewModel.orderIntent.send(
-                                    Order2Intent.RefreshToken(
-                                        SharedPreferencesHelper.getInstance().getEmployeeId(),
-                                        SharedPreferencesHelper.getInstance().getUserToken()
-                                    )
-                                )
-                            }
                         } else {
                             if (data.items_summary != null) {
                                 itemsSummaryList = data.items_summary.toMutableList()
@@ -960,17 +1043,78 @@ class InvoiceFragment2 : Fragment() {
                         DialogUtils.showResultDialog(
                             context = requireContext(),
                             message = it.error.toString(),
-                            isSuccess = true,
+                            isSuccess = false,
                             showOkButton = true,
                         )
+                        (parentFragmentManager.findFragmentByTag("scanAi") as? ScanAiBottomSheet)?.dismiss()
                     }
+                    is Order2Status.ScanItems -> {
+                        dialog.dismiss()
+                        val sheet = parentFragmentManager.findFragmentByTag("scanAi") as? ScanAiBottomSheet
+                        if (sheet == null) return@collect
 
+                        if (it.data.status == 200) {
+                            val result = Gson().fromJson(it.data.data, ScanData::class.java)
+                            showScanResult(sheet, result)
+                        }else if (it.data.status == 401 && !scanRetried) {
+                            scanRetried = true
+                            pendingRetries.add { scanItems() }
+                            viewModel.orderIntent.send(
+                                Order2Intent.RefreshToken(
+                                    SharedPreferencesHelper.getInstance().getEmployeeId(),
+                                    SharedPreferencesHelper.getInstance().getUserToken()
+                                )
+                            )
+                        } else {
+                            sheet.dismiss()
+                            DialogUtils.showResultDialog(
+                                requireContext(), it.data.message, false, showOkButton = true
+                            )
+                        }
+                    }
                     else -> {}
                 }
             }
         }
     }
+    private fun showScanResult(sheet: ScanAiBottomSheet, result: ScanData) {
+        if (result.items.isEmpty()) {
+            sheet.dismiss()
+            DialogUtils.showResultDialog(
+                requireContext(), "لم يتم العثور على أصناف", false, showOkButton = true
+            )
+            return
+        }
+        sheet.showResults(
+            result.items,
+            allProducts,
+            onAdd = { addScannedProducts(it) },
+            onNewScan = { startScan() }
+        )
+    }
 
+    private fun addScannedProducts(items: List<Pair<Product, Int>>) {
+        var exists = false
+        items.forEach { (product, qty) ->
+            val added = selectedProducts.any {
+                it.ITEM_CODE == product.ITEM_CODE && it.IS_BACK_ORDER != true
+            }
+            if (added) {
+                exists = true
+            } else {
+                selectedProducts.add(product.copy(selectedQty = qty))
+                orderAdapter.notifyItemInserted(selectedProducts.lastIndex)
+            }
+        }
+        updateTotal(false)
+        updateEmptyView()
+        calculateTotals()
+        if (exists) {
+            DialogUtils.showResultDialog(
+                requireContext(), "بعض المنتجات موجودة بالفعل", false, showOkButton = true
+            )
+        }
+    }
     private fun showSessionExpired(message: String) {
         DialogUtils.showResultDialog(
             context = requireContext(),

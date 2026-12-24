@@ -61,7 +61,7 @@
                         android:layout_marginStart="@dimen/_8sdp"
                         android:layout_marginEnd="@dimen/_4sdp"
                         android:backgroundTint="@color/colorPrimary"
-                        android:text="@string/plan_visits"
+                        android:text="@string/copy_plan_visits"
                         android:textColor="@android:color/white"
                         android:textSize="@dimen/_12ssp"
                         app:cornerRadius="@dimen/_8sdp" />

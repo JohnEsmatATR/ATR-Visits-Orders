@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import java.io.File
 
 class Order2ViewModel : ViewModel() {
 
@@ -64,6 +65,10 @@ class Order2ViewModel : ViewModel() {
                     is Order2Intent.GetItemDetails -> getItemDetails(
                         it.itemId, it.priceList, it.storeId
                     )
+
+                    is Order2Intent.ScanItems -> scanItems(
+                        it.image, it.partySiteId, it.orderType, it.customerCode
+                    )
                     is Order2Intent.RefreshToken -> refreshToken(it.userId, it.token)
                     else -> {}
                 }
@@ -91,7 +96,23 @@ class Order2ViewModel : ViewModel() {
             }
         }
     }
-
+    private fun scanItems(
+        image: File,
+        partySiteId: String,
+        orderType: String,
+        customerCode: String,
+    ) {
+        viewModelScope.launch {
+            _status.value = Order2Status.Loading
+            _status.value = try {
+                Order2Status.ScanItems(
+                    Order2Repository().scanItems(image, partySiteId, orderType, customerCode)
+                )
+            } catch (e: Exception) {
+                Order2Status.Error(e.message)
+            }
+        }
+    }
     private fun saveOrder(
         saveOrderReq: JsonObject
     ) {

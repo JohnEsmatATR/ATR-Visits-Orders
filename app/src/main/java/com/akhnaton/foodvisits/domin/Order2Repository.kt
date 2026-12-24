@@ -5,6 +5,11 @@ import com.akhnaton.foodvisits.data.interfaces.apis.IOrder2
 import com.akhnaton.foodvisits.data.model.editOrder.EditOrderReq
 import com.akhnaton.foodvisits.data.model.saveOrder.SaveOrderReq
 import com.akhnaton.foodvisits.shared.RetrofitClient
+import java.io.File
+import okhttp3.MultipartBody
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 
@@ -51,5 +56,24 @@ class Order2Repository {
         priceList,
         storeId,
     )
+
+    suspend fun scanItems(
+        image: File,
+        partySiteId: String,
+        orderType: String,
+        customerCode: String
+    ) =
+        retrofit.scanItems(
+            image.toImagePart(),
+            partySiteId.toTextBody(),
+            orderType.toTextBody(),
+            customerCode.toTextBody()
+        )
+
+    private fun File.toImagePart() = MultipartBody.Part.createFormData(
+        "image", name, asRequestBody("image/jpeg".toMediaType())
+    )
+
+    private fun String.toTextBody() = toRequestBody("text/plain".toMediaType())
 
 }

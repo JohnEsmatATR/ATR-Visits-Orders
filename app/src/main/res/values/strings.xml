@@ -174,9 +174,9 @@
     <string name="search_customer_invoice_number">ابحث باسم العميل أو رقم الفاتورة...</string>
     <string name="change_work">تغيير العمل</string>
     <string name="choose_customer_address">اختر عنوان العميل</string>
-    <string name="objective_visit">هدف الزيارة</string>
+    <string name="objective_visit">هدف الزيارة*</string>
     <string name="collect_today">تحصيل اليوم</string>
-    <string name="visiting_position">موقف الزيارة</string>
+    <string name="visiting_position">موقف الزيارة*</string>
     <string name="save_visit">حفظ الزيارة</string>
     <string name="visit_notes">ملاحظات الزيارة</string>
     <string name="client">العميل</string>
@@ -213,7 +213,8 @@
     <string name="search">بحث</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="visibility">تقييم عرض الصنف</string>
+    <string name="visibility_gps">تقييم عرض الصنف*</string>
+    <string name="visibility_phone">تقييم عرض الصنف</string>
     <string name="send_order_note">ختار نوع بيع اخر</string>
     <string name="orders">Orders</string>
     <string name="saved">المحفوظة</string>
@@ -428,6 +429,7 @@
     <string name="add_images_hint">يمكنك التقاط صور من الكاميرا أو الاختيار من المعرض</string>
     <string name="select_date_hint">أدخل التاريخ</string>
     <string name="plan_visits">خطة الزيارات</string>
+    <string name="copy_plan_visits">نسخ خطة الزيارات</string>
     <string name="no_sale_types_found">لا توجد أنواع بيع متاحة</string>
 
 
@@ -484,4 +486,14 @@
     <string name="add_return2">اضافة مرتجع</string>
     <string name="edit_order">تعديل طلبيه</string>
     <string name="add_order2">اضافة طلبيه</string>
+
+    <string name="ai_scan">مسح AI</string>
+    <string name="ai_scan2">مسح ورقة الأصناف بالذكاء الاصطناعي</string>
+    <string name="ai_scan3">صوّر الفاتورة لاستخراج الأصناف والكميات تلقائيا</string>
+    <string name="last_scan">عرض آخر مسح</string>
+    <string name="ai_search">جاري قراءة ورقة الأصناف بالذكاء الاصطناعي...</string>
+    <string name="ai_search2">يتم مطابقة الأصناف والكميات تلقائياً...</string>
+    <string name="scan_ai">المسح بالذكاء الاصطناعي</string>
+
+    <string name="scan_pick_item">اضغط على الصنف واختاره من البحث</string>
 </resources>

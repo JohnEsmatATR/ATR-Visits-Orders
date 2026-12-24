@@ -30,6 +30,7 @@ object ConstantLinks {
     const val GET_ITEMS = "order/getItems"
     const val EDIT_ORDER = "Order/editOrder"
     const val GET_ITEMS_DETAILS = "Order/getItemsDetails"
+    const val SCAN_ITEMS_ENDPOINT = "order/scanItems"
     const val GET_PRICE_LISTS = "Order/getPriceLists"
     const val START_RETURN_DATA = "Return/startReturnData"
     const val SAVE_RETURN = "Return/saveReturn"

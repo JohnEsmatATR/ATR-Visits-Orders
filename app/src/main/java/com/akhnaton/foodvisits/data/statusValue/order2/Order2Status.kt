@@ -12,6 +12,7 @@ import com.akhnaton.foodvisits.data.model.order.SaveOrderResponse
 import com.akhnaton.foodvisits.data.model.order.SavedOrderResponse
 import com.akhnaton.foodvisits.data.model.refreshToken.RefreshTokenRes
 import com.akhnaton.foodvisits.data.model.saveOrder.SaveOrderRes
+import com.akhnaton.foodvisits.data.model.scanItems.ScanItemsRes
 import com.akhnaton.foodvisits.data.statusValue.phoneVisits.PhoneVisitsStatus
 import com.akhnaton.foodvisits.data.statusValue.visits2.Visits2Status
 import org.json.JSONObject
@@ -24,6 +25,8 @@ sealed class Order2Status {
     data class GetItems(val data: GetItemsRes) : Order2Status()
     data class EditOrder(val data: EditOrderRes) : Order2Status()
     data class GetItemDetails(val data: GetItemDetailsRes) : Order2Status()
+    data class ScanItems(val data: ScanItemsRes) : Order2Status()
+
     data class RefreshToken(val data: RefreshTokenRes) : Order2Status()
     data class Error(val error: String?) : Order2Status()
 }

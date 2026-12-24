@@ -138,74 +138,192 @@
                     android:id="@+id/searchLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_8sdp"
+                    android:layout_marginHorizontal="@dimen/_10sdp"
                     android:layout_marginTop="@dimen/_8sdp"
                     app:cardBackgroundColor="@android:color/white"
-                    app:cardCornerRadius="20dp">
+                    app:cardCornerRadius="@dimen/_14sdp"
+                    app:cardElevation="@dimen/_2sdp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:padding="@dimen/_8sdp">
+                        android:orientation="vertical"
+                        android:padding="@dimen/_12sdp">
 
-                        <ImageView
-                            android:layout_width="@dimen/_20sdp"
-                            android:layout_height="@dimen/_20sdp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_search" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:text="اختر الصنف"
+                            android:textColor="#666666"
+                            android:textSize="@dimen/_10ssp"
+                            android:textStyle="bold" />
 
                         <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/_38sdp"
+                            android:layout_marginTop="@dimen/_6sdp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                            <TextView
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnScanAi"
                                 android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="end"
-                                android:layout_marginEnd="@dimen/_8sdp"
-                                android:text="اختر الصنف"
-                                android:textColor="#666"
+                                android:layout_height="match_parent"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingHorizontal="@dimen/_12sdp"
+                                android:text="@string/ai_scan"
+                                android:textAllCaps="false"
+                                android:textColor="@android:color/white"
                                 android:textSize="@dimen/_10ssp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/colorPrimary"
+                                app:cornerRadius="@dimen/_10sdp"
+                                app:icon="@drawable/ic_scan_document"
+                                app:iconPadding="@dimen/_4sdp"
+                                app:iconSize="@dimen/_16sdp"
+                                app:iconTint="@android:color/white" />
 
-                            <com.google.android.material.textfield.TextInputLayout
-                                style="@style/OutlinedRoundedBox"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginHorizontal="@dimen/_8sdp"
-                                android:layout_marginTop="@dimen/_4sdp"
-                                android:layout_marginBottom="@dimen/_8sdp"
-                                app:boxBackgroundColor="@color/background"
-                                app:boxCornerRadiusBottomEnd="12dp"
-                                app:boxCornerRadiusBottomStart="12dp"
-                                app:boxCornerRadiusTopEnd="12dp"
-                                app:boxCornerRadiusTopStart="12dp"
-                                app:boxStrokeColor="@android:color/transparent"
-                                app:boxStrokeWidth="0dp"
-                                app:layout_constraintEnd_toEndOf="parent"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toBottomOf="@+id/somethingWrong">
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="@dimen/_8sdp"
+                                android:layout_weight="1"
+                                app:cardBackgroundColor="#F7F7F9"
+                                app:cardCornerRadius="@dimen/_10sdp"
+                                app:cardElevation="0dp"
+                                app:strokeColor="#E8E8EC"
+                                app:strokeWidth="1dp">
 
                                 <TextView
                                     android:id="@+id/etSearch"
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
+                                    android:layout_height="match_parent"
+                                    android:drawableLeft="@drawable/ic_search"
+                                    android:drawablePadding="@dimen/_6sdp"
+                                    android:ellipsize="end"
+                                    android:gravity="center_vertical|right"
                                     android:hint="@string/search"
-                                    android:inputType="textEmailAddress"
-                                    android:text=""
-                                    android:textAlignment="viewEnd" />
+                                    android:maxLines="1"
+                                    android:paddingHorizontal="@dimen/_10sdp"
+                                    android:textSize="@dimen/_10ssp" />
 
-                            </com.google.android.material.textfield.TextInputLayout>
+                            </com.google.android.material.card.MaterialCardView>
 
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/layoutScan"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:id="@+id/cardScanAi"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/_10sdp"
+                                app:cardBackgroundColor="#FFF6EF"
+                                app:cardCornerRadius="@dimen/_12sdp"
+                                app:cardElevation="0dp"
+                                app:strokeColor="#FFD2B0"
+                                app:strokeWidth="1dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:padding="@dimen/_10sdp">
+
+                                    <ImageView
+                                        android:layout_width="@dimen/_22sdp"
+                                        android:layout_height="@dimen/_22sdp"
+                                        android:src="@drawable/ic_camera"
+                                        android:tint="@color/colorPrimary"/>
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginHorizontal="@dimen/_8sdp"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:gravity="right"
+                                            android:text="@string/ai_scan2"
+                                            android:textColor="@android:color/black"
+                                            android:textSize="@dimen/_10ssp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="@dimen/_2sdp"
+                                            android:gravity="right"
+                                            android:text="@string/ai_scan3"
+                                            android:textColor="#888888"
+                                            android:textSize="@dimen/_8ssp" />
+
+                                    </LinearLayout>
+
+                                    <com.google.android.material.card.MaterialCardView
+                                        android:layout_width="@dimen/_34sdp"
+                                        android:layout_height="@dimen/_34sdp"
+                                        app:cardBackgroundColor="@color/colorPrimary"
+                                        app:cardCornerRadius="@dimen/_8sdp"
+                                        app:cardElevation="0dp">
+
+                                        <ImageView
+                                            android:layout_width="match_parent"
+                                            android:layout_height="match_parent"
+                                            android:padding="@dimen/_7sdp"
+                                            android:src="@drawable/ic_scan_document"
+                                            app:tint="@android:color/white" />
+
+                                    </com.google.android.material.card.MaterialCardView>
+
+                                </LinearLayout>
+
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <!-- TEST ONLY -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnPickTest"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="رفع صورة (تجربة)" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnLastScan"
+                                android:layout_width="wrap_content"
+                                android:layout_height="@dimen/_28sdp"
+                                android:layout_gravity="end"
+                                android:layout_marginTop="@dimen/_8sdp"
+                                android:layout_marginBottom="@dimen/_2sdp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:paddingHorizontal="@dimen/_12sdp"
+                                android:stateListAnimator="@null"
+                                android:text="@string/last_scan"
+                                android:textAllCaps="false"
+                                android:textColor="@color/colorPrimary"
+                                android:textSize="@dimen/_9ssp"
+                                android:textStyle="bold"
+                                app:backgroundTint="#FFF1E6"
+                                app:cornerRadius="@dimen/_14sdp"
+                                app:elevation="0dp" />
                         </LinearLayout>
 
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
-
                 <LinearLayout
                     android:id="@+id/layoutAdd"
                     android:layout_width="match_parent"
@@ -281,6 +399,7 @@
                         app:cornerRadius="@dimen/_8sdp" />
 
                 </LinearLayout>
+
                 <!-- Order Items -->
 
                 <LinearLayout
