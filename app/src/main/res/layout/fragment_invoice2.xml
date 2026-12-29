@@ -181,7 +181,7 @@
                                 android:textStyle="bold"
                                 app:backgroundTint="@color/colorPrimary"
                                 app:cornerRadius="@dimen/_10sdp"
-                                app:icon="@drawable/ic_scan_document"
+                                app:icon="@drawable/ic_camera"
                                 app:iconPadding="@dimen/_4sdp"
                                 app:iconSize="@dimen/_16sdp"
                                 app:iconTint="@android:color/white" />
@@ -241,7 +241,7 @@
                                     <ImageView
                                         android:layout_width="@dimen/_22sdp"
                                         android:layout_height="@dimen/_22sdp"
-                                        android:src="@drawable/ic_camera"
+                                        android:src="@drawable/ic_scan_document"
                                         android:tint="@color/colorPrimary"/>
 
                                     <LinearLayout
@@ -291,13 +291,6 @@
 
                             </com.google.android.material.card.MaterialCardView>
 
-                            <!-- TEST ONLY -->
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnPickTest"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="رفع صورة (تجربة)" />
-
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnLastScan"
                                 android:layout_width="wrap_content"
@@ -316,6 +309,7 @@
                                 android:textColor="@color/colorPrimary"
                                 android:textSize="@dimen/_9ssp"
                                 android:textStyle="bold"
+                                android:visibility="gone"
                                 app:backgroundTint="#FFF1E6"
                                 app:cornerRadius="@dimen/_14sdp"
                                 app:elevation="0dp" />

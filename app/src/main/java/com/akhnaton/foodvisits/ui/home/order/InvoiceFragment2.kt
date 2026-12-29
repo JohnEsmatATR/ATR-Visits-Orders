@@ -19,6 +19,7 @@ import java.io.File
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -97,6 +98,7 @@ class InvoiceFragment2 : Fragment() {
 
     private lateinit var orderAdapter: ProductAdapter
 
+    private var lastScan: ScanData? = null
     var totalQty = 0
     var beforeTax = 0.0
     var tax = 0.0
@@ -542,10 +544,15 @@ class InvoiceFragment2 : Fragment() {
             selectedProduct = null
         }
         binding.btnScanAi.setOnClickListener { startScan() }
-        binding.cardScanAi.setOnClickListener { startScan() }
+        binding.cardScanAi.setOnClickListener { pickTestImage.launch("image/*") }
 
-        // TEST ONLY
-        binding.btnPickTest.setOnClickListener { pickTestImage.launch("image/*") }
+        binding.btnLastScan.isVisible = lastScan != null
+        binding.btnLastScan.setOnClickListener {
+            val saved = lastScan?: return@setOnClickListener
+            val sheet = ScanAiBottomSheet.newInstance("")
+            sheet.showNow(parentFragmentManager,"scanAi")
+            showScanResult(sheet,saved)
+        }
     }
 
     private fun startScan() {
@@ -1085,12 +1092,14 @@ class InvoiceFragment2 : Fragment() {
             )
             return
         }
+        lastScan = result
         sheet.showResults(
             result.items,
             allProducts,
-            onAdd = { addScannedProducts(it) },
-            onNewScan = { startScan() }
+            onAdd = {addScannedProducts(it)},
+            onNewScan = {startScan()}
         )
+        binding.btnLastScan.isVisible = true
     }
 
     private fun addScannedProducts(items: List<Pair<Product, Int>>) {

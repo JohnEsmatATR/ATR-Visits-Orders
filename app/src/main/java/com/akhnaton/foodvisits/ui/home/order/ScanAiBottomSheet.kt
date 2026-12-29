@@ -86,7 +86,6 @@ class ScanAiBottomSheet : BottomSheetDialogFragment() {
         view.findViewById<ImageView>(R.id.ivScan).setImageBitmap(loadPhoto(path))
 
         view.findViewById<View>(R.id.btnClose).setOnClickListener { dismiss() }
-        view.findViewById<View>(R.id.btnCancel).setOnClickListener { dismiss() }
 
         startScanLine(view.findViewById(R.id.flImage), view.findViewById(R.id.scanLine))
     }
@@ -135,13 +134,6 @@ class ScanAiBottomSheet : BottomSheetDialogFragment() {
             onAdd?.invoke(result)
         }
 
-        binding.tvDetected.pill("#FFF3E8", "#777777")
-        binding.tvReady.pill("#EAF8EE", "#777777")
-        binding.tvReview.pill("#FFF3E8", "#777777")
-        binding.tvDetected.text = "✨ ${cards.size} تم اكتشاف"
-        binding.tvReady.text = "✓ ${cards.count { it.confirmed }} جاهزة"
-        binding.tvReview.text = "! ${cards.count { !it.confirmed }} تحتاج مراجعة"
-
         binding.chipAll.setOnClickListener { applyFilter(Filter.ALL) }
         binding.chipReview.setOnClickListener { applyFilter(Filter.REVIEW) }
         binding.chipReady.setOnClickListener { applyFilter(Filter.READY) }
@@ -156,7 +148,7 @@ class ScanAiBottomSheet : BottomSheetDialogFragment() {
         val sheet = (dialog as BottomSheetDialog).findViewById<View>(
             com.google.android.material.R.id.design_bottom_sheet
         ) ?: return
-        sheet.layoutParams.height = (resources.displayMetrics.heightPixels * 0.75).toInt()
+        sheet.layoutParams.height = (resources.displayMetrics.heightPixels * 0.90).toInt()
         BottomSheetBehavior.from(sheet).apply {
             skipCollapsed = true
             isDraggable = false
@@ -259,7 +251,8 @@ class ScanAiBottomSheet : BottomSheetDialogFragment() {
                     cardAdapter.notifyDataSetChanged()
                     updateAddButton()
                 }
-            }
+            },
+            card.item.name
         ).show(childFragmentManager, "scanSearch")
     }
 
@@ -322,6 +315,7 @@ class ScanAiBottomSheet : BottomSheetDialogFragment() {
             data.choices.forEach { addChoice(data, it) }
             if (data.choices.isEmpty()) addRawItem(data)
             card.btnSearch.setOnClickListener { manualSearch(data) }
+            card.root.setOnClickListener { if (data.choices.isEmpty()) manualSearch(data) }
         }
         private fun addRawItem(data: Card) {
             val row = ItemScanMatchBinding.inflate(

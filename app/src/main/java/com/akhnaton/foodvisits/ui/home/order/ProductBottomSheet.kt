@@ -14,7 +14,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 class ProductBottomSheet(
     private val products: MutableList<Product>,
-    private val listener: OnProductSelected
+    private val listener: OnProductSelected,
+    private val lockedQuery: String? = null
 ) : BottomSheetDialogFragment() {
 
     private lateinit var binding: BottomSheetProductBinding
@@ -52,6 +53,10 @@ class ProductBottomSheet(
 
         binding.etSearch.addTextChangedListener {
             adapter.filter.filter(it.toString())
+        }
+        lockedQuery?.let {
+            binding.etSearch.setText(it)
+            binding.etSearch.isEnabled = false
         }
 
     }

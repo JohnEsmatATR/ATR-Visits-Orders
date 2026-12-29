@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5"
+    android:background="@drawable/bg_top_rounded"
     android:layoutDirection="ltr"
     android:orientation="vertical">
 
@@ -11,7 +11,7 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/_44sdp"
-        android:background="@android:color/white"
+        android:background="@drawable/bg_header_top_rounded"
         android:paddingHorizontal="@dimen/_12sdp">
 
         <TextView
@@ -100,16 +100,5 @@
             android:indeterminateTint="@color/colorPrimary" />
     </LinearLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnCancel"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_44sdp"
-        android:layout_margin="@dimen/_14sdp"
-        android:text="@string/cancel2"
-        android:textColor="#E53935"
-        android:textSize="@dimen/_12ssp"
-        android:textStyle="bold"
-        app:backgroundTint="#FBE3E6"
-        app:cornerRadius="@dimen/_10sdp" />
 
 </LinearLayout>

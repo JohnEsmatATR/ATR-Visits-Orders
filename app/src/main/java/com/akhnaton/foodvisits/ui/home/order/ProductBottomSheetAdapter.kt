@@ -61,7 +61,7 @@ class ProductBottomSheetAdapter(
         return object : Filter() {
             override fun performFiltering(charSequence: CharSequence?): FilterResults {
                 val query = charSequence.toString()
-                filtered = if (query.isEmpty()) {
+                val result = if (query.isEmpty()) {
                     list.toMutableList()
                 } else {
                     list.filter {
@@ -69,9 +69,7 @@ class ProductBottomSheetAdapter(
                     }.toMutableList()
                 }
 
-                return FilterResults().apply {
-                    values = filtered
-                }
+                return FilterResults().apply { values = result }
             }
 
             override fun publishResults(
